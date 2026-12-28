@@ -11,7 +11,8 @@ const auto=async(seed,w,h,lazy)=>{const p=await b.newPage({viewport:{width:w,hei
   const hook=g=>{const em=g.emit.bind(g);g.emit=(k,o)=>{seen[k+(k==='grace'?o.e:'')]=(seen[k+(k==='grace'?o.e:'')]||0)+1;em(k,o)}};hook(G);
   while(Date.now()-real<28000){let g=HOSHI.G;n++;if(g.mode==='won'&&++won>120){won=forced=0;tg=null;stars++;HOSHI.scene='play';HOSHI.newGame();g=HOSHI.G;hook(g)}
    if(g.mode==='gift')g.choose(g.giftOf[0]);
-   if(lazy&&g.mode==='play'&&n%5000===2500)g.fall('試し');
+   // 当たる・ひびが入る・砕けるは、ボットの運に任せず起こす
+   if(lazy&&g.mode==='play'){if(n%5000===1000&&!g.boss){const f=g.addFoe(0,2);f.x=g.cx;f.y=g.cy-g.R-20}if(n%5000===1800){g.addFoe(1,3);g.grace(0,g.cx,g.cy)}if(n%5000===2500)g.fall('試し')}
    if(g.mode==='lost'&&++lost>40){lost=0;g.load(g.save);tg=null}
    if(g.mode==='play'){const h=g.held.get(1);if(h&&tg&&(tg==='star'||g.stones.includes(tg)||g.foes.includes(tg))){const x=tg==='star'?g.cx:tg.x,y=tg==='star'?g.cy:tg.y;g.move(1,x,y);if(Math.hypot(h.s.x-x,h.s.y-y)<12){g.release(1);tg=null}}
     else{if(h)g.release(1);tg=null;const S=g.stones.slice().sort(()=>R()-.5);let pk=null;for(const s of S){if(s.orb>=0){const q=S.find(o=>!(o.orb>=0)&&o.t<4&&o!==s);if(q&&R()<.3){pk=[s,q];break}continue}if(s.t===4&&!g.boss&&R()<.7){pk=[s,'star'];break}const o=[...g.foes,...S].find(o=>{const k=g.react(s,o);return k===1&&!o.boss||k===2&&(o.foe||s.t===3||R()<.08)});if(o){pk=[s,o];break}}
