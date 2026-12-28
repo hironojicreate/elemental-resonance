@@ -32,6 +32,11 @@ p{margin:0}
 @media(min-width:761px){#title .acts{max-width:360px}}
 #omen svg{width:22px;height:22px}
 #say{position:fixed;left:50%;translate:-50% 0;width:max-content;max-width:calc(100vw - 28px);bottom:calc(var(--sb) + 14px);text-align:center;font-size:15px;line-height:1.5;padding:7px 18px;border-radius:20px;background:var(--glass);pointer-events:none;text-wrap:balance}
+#bless{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 10px);display:flex;flex-wrap:wrap-reverse;gap:5px 8px;padding:0 10px;pointer-events:none}
+#bless div{--c:#fff;position:relative;overflow:hidden;display:flex;align-items:center;gap:5px;padding:2px 13px 4px 7px;border-radius:99px;background:var(--glass);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);font-size:14px;white-space:nowrap}
+#bless svg{width:20px;height:20px}
+#bless .slim{padding:4px 9px 6px}#bless .slim span{display:none}
+#bless i{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c);transform-origin:0 50%}
 #call{position:fixed;left:0;right:0;top:21%;text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 24px #0008}
 #call span,#say span{display:inline-block}
 #call .big{font-size:clamp(34px,10vw,54px)}
@@ -55,6 +60,7 @@ p{margin:0}
 .boon b{font-size:18px}.boon span{color:var(--dim);font-size:15px}
 #end{justify-content:flex-end;gap:12px;background:linear-gradient(transparent 38%,rgba(5,22,32,.82) 62%)}
 #end h2{font-size:clamp(38px,11vw,58px)}
+#graces{display:grid;gap:6px;margin-top:6px}#graces span{display:flex;align-items:flex-start;gap:8px;line-height:1.5}#graces svg{width:22px;height:22px;flex:none}
 #chap{border:1px solid #ffe9a8;border-radius:16px;padding:10px 16px;background:linear-gradient(100deg,rgba(255,214,120,.2),rgba(110,80,220,.28))}
 #new{align-self:flex-start;background:var(--ink);color:#0d2f3c;font-weight:700;font-size:14px;padding:3px 14px;border-radius:99px}
 #mix{display:flex;height:30px;border-radius:9px;overflow:hidden;font-size:14px;line-height:30px;color:#062028;font-weight:700;text-align:center}
@@ -75,7 +81,7 @@ p{margin:0}
 <canvas id="gl" aria-hidden="true"></canvas><canvas id="fx" role="img" aria-label="中央の星と、そのまわりを巡る元素の石"></canvas>
 <div id="safe" style="position:fixed;visibility:hidden;pointer-events:none;padding:var(--st) 0 var(--sb)"></div>
 <div id="hud" hidden><div id="age"></div><div id="omen" hidden></div><button id="bPause" aria-label="一時停止"><svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><rect width="5" height="18" rx="1.5"/><rect x="11" width="5" height="18" rx="1.5"/></svg></button></div>
-<div id="call" aria-live="polite"></div><div id="say" aria-live="polite" hidden></div>
+<div id="call" aria-live="polite"></div><div id="bless" aria-live="polite"></div><div id="say" aria-live="polite" hidden></div>
 
 <section class="ov" id="title"><div><h1>創星譜</h1><p class="yomi">そうせいふ</p><p class="lead">元素の石を重ねて、星をひとつ誕生させる。<br>星の姿も、星の歌も、あなたの指しだい。</p></div>
 <div class="acts"><p class="found" id="found"></p><button class="main" id="bPlay">星を創る</button><button id="bCont" hidden></button><div class="row"><button id="bChart">星図</button><button id="bHelp">あそびかた</button></div></div></section>
@@ -95,6 +101,7 @@ p{margin:0}
 <div><dt>対消滅で、守る</dt><dd>印が上下逆さの石どうしは、同じ形なら消し合います。<div class="pairs" id="pairs"></div>消えた場所は周りの石を引き寄せて連鎖し、近くの混沌を弱めます。対消滅を重ねて極光が満ちると、星を守る光輪が一つ戻ります。</dd></div>
 <div><dt>混沌</dt><dd>紅い棘の石は、星へ落ちてくる混沌です。同じ形の、逆さの印の石で消すか、同じ印の石で取り込みます。星に当たると光輪が一つ割れ、光輪がないときに当たると星は砕けます。</dd></div>
 <div><dt>大蝕</dt><dd>四つの時代を満たすと、大いなる混沌が来ます。逆さの印の〈真理〉をぶつければ、その光で星が誕生します。対消滅で少し押し返せ、捧げた石は極光を満たします。</dd></div>
+<div><dt>真理の恵み</dt><dd>真理を作ると、15秒のあいだ、その元素の恵みがかかります。恵みは四つの元素で違い、続けて作ると延びます。狙っていない元素の真理も、作るだけで役に立ちます。</dd><dd id="graces"></dd></div>
 <div data-ld><dt>第二章 光と闇</dt><dd>光核どうしが対消滅すると、火と水からは光、風と土からは闇が生まれます。時代の始めにも、どちらかが一つ流れてきます。運んで、石の上で離すと使えます。光は石を一段育て、闇は反対の元素に変えます。混沌に使えば、光は自分の石に、闇は反対の元素の混沌にします。大いなる混沌には効きません。</dd></div>
 <div id="ldYet"><dt>第二章</dt><dd>星を4つ見つけると開き、新しい石が加わります。</dd></div>
 <div><dt>目指すもの</dt><dd>捧げた元素の割合で、生まれる星が決まります。全部で16種。星図を埋めて、最後の〈真理の星〉を目指してください。見つけた星が増えるほど混沌は強くなり、星が砕けてやり直すと、少し穏やかになります。</dd></div>
@@ -122,6 +129,12 @@ const BOONS=[
  {id:'even',n:'整える風',d:'いちばん捧げていない元素の石が、多く流れてくる'},
  {id:'echo',n:'極光の残響',d:'対消滅で溜まる極光が、2倍になる'},
  {id:'magnet',n:'導く手',d:'運んでいる石に、合成できる石が寄ってくる'}];
+// 真理の恵み：真理を作ると GRACE_T 秒、その元素の恵みがかかる。続けて作ると延びる
+const GRACE_T=15,GRACE=[
+ {s:'対消滅が広がる',d:'空の混沌がすべて弱まり、しばらく対消滅が大きく広がる'},
+ {s:'混沌が遅くなる',d:'波が混沌を押し戻し、しばらく落ちる速さが半分ほどになる'},
+ {s:'同じ石が寄り合う',d:'しばらく、同じ石どうしが寄り合い、ひとりでに合成する'},
+ {s:'輝石が流れてくる',d:'しばらく、流れてくる石の多くが輝石になる'}];
 const STARS=[
  {id:'fire',n:'灼熱の星',h:'火を半分以上捧げる',l:'地の底から光があふれ、夜が来ない。'},
  {id:'water',n:'大海の星',h:'水を半分以上捧げる',l:'陸を持たず、波だけが星をめぐる。'},
@@ -147,7 +160,7 @@ function starOf(p,truths){const s=p[0]+p[1]+p[2]+p[3];if(!s)return null;
  return id(['nf','nw','na','ne'][o[3]])}
 class Game{
  // lvl＝星図で見つけた星の数。増えるほど混沌が速く、多くなる。ld＝第二章〈光と闇〉があるか
- constructor(w,h,top=0,bot=0,rng=Math.random,lvl=0,ld=false){this.rng=rng;this.lvl=lvl;this.ld=ld;this.used=[0,0];this.due=1;this.nk=rng()<.5?0:1;this.size(w,h,top,bot);
+ constructor(w,h,top=0,bot=0,rng=Math.random,lvl=0,ld=false){this.rng=rng;this.lvl=lvl;this.ld=ld;this.used=[0,0];this.bless=[0,0,0,0];this.due=1;this.nk=rng()<.5?0:1;this.size(w,h,top,bot);
   Object.assign(this,{t:0,mode:'play',age:0,stones:[],foes:[],pow:[0,0,0,0],segs:[],cur:0,rings:3,maxR:5,charge:0,boons:[],truths:[0,0,0,0],
    chain:0,chainT:0,best:0,hits:0,falls:0,time:0,nid:1,spawnT:0,foeT:7,calm:2,boss:null,held:new Map(),ev:[],tut:0,bossE:Math.floor(rng()*4),seed:rng()*50,giftOf:null});
   this.save=this.pack()}
@@ -158,8 +171,8 @@ class Game{
  hard(){return Math.max(-8,this.lvl-this.falls*2)} // 砕けるたびに、混沌は少し穏やかになる
  has(b){return this.boons.includes(b)}
  emit(k,o){this.ev.push({k,...o})}
- pack(){return JSON.parse(JSON.stringify({age:this.age,pow:this.pow,segs:this.segs,cur:this.cur,rings:this.rings,maxR:this.maxR,charge:this.charge,boons:this.boons,truths:this.truths,best:this.best,hits:this.hits,falls:this.falls,time:this.time,bossE:this.bossE,seed:this.seed,eclipse:!!this.boss,pend:this.giftOf,ld:this.ld,used:this.used,due:this.due,nk:this.nk,orbs:this.stones.filter(s=>s.orb>=0).map(s=>s.orb)}))}
- load(s){s=JSON.parse(JSON.stringify(s));const ec=s.eclipse,pend=s.pend,orbs=s.orbs||[];delete s.eclipse;delete s.pend;delete s.orbs;Object.assign(this,s,{stones:[],foes:[],boss:null,chain:0,chainT:0,mode:'play',calm:2,foeT:6,spawnT:0,giftOf:null});this.ld=!!s.ld;this.rings=Math.max(3,this.rings);this.held.clear();for(const k of orbs)this.addOrb(k);
+ pack(){return JSON.parse(JSON.stringify({age:this.age,pow:this.pow,segs:this.segs,cur:this.cur,rings:this.rings,maxR:this.maxR,charge:this.charge,boons:this.boons,truths:this.truths,best:this.best,hits:this.hits,falls:this.falls,time:this.time,bossE:this.bossE,seed:this.seed,eclipse:!!this.boss,pend:this.giftOf,ld:this.ld,bless:this.bless,used:this.used,due:this.due,nk:this.nk,orbs:this.stones.filter(s=>s.orb>=0).map(s=>s.orb)}))}
+ load(s){s=JSON.parse(JSON.stringify(s));const ec=s.eclipse,pend=s.pend,orbs=s.orbs||[];delete s.eclipse;delete s.pend;delete s.orbs;Object.assign(this,s,{stones:[],foes:[],boss:null,chain:0,chainT:0,mode:'play',calm:2,foeT:6,spawnT:0,giftOf:null});this.ld=!!s.ld;this.bless=s.bless||[0,0,0,0];this.rings=Math.max(3,this.rings);this.held.clear();for(const k of orbs)this.addOrb(k);
   this.save=this.pack();
   if(ec)this.eclipse();else if(pend){this.giftOf=pend;this.mode='gift';this.save=this.pack()}}
  pos(q,a){return[this.cx+Math.cos(a)*(this.rx0+(this.rx1-this.rx0)*q),this.cy+Math.sin(a)*(this.ry0+(this.ry1-this.ry0)*q)]}
@@ -169,7 +182,11 @@ class Game{
  target(o){let b=null,d=1e9;const see=(q,r)=>{const l=Math.hypot(q.x-o.x,q.y-o.y);if(l<r&&l<d){d=l;b=q}};for(const s of this.stones)if(s!==o&&!(s.orb>=0)&&!this.isHeld(s)&&!(o.orb===0&&s.t>3))see(s,this.rad[s.t]+this.rad[1]);for(const f of this.foes)if(!f.boss)see(f,this.rad[f.t]+this.rad[1]*1.2);return b}
  use(o,q){const k=o.orb;this.drop(o);this.used[k]++;let s=q;
   if(k===1)q.e=OPP[q.e];else if(q.foe){this.kill(q);s=this.add(q.e,q.t);s.x=q.x;s.y=q.y;s.born=1}else q.t++;
-  s.pop=1;s.cd=.2;this.emit('use',{o:k,e:s.e,t:s.t,x:s.x,y:s.y,foe:!!q.foe})}
+  s.pop=1;s.cd=.2;this.emit('use',{o:k,e:s.e,t:s.t,x:s.x,y:s.y,foe:!!q.foe});if(k===0&&!q.foe&&s.t===4)this.grace(s.e,s.x,s.y)}
+ // 火は空の混沌を一段弱め、水は押し戻す（大いなる混沌には効かない）。あとの続く効き目は、burst・step の中
+ grace(e,x,y){if(this.tut)return;this.bless[e]=Math.min(GRACE_T*2,this.bless[e]+GRACE_T);this.emit('grace',{e,x,y});
+  if(e<2)for(const f of[...this.foes]){if(f.boss)continue;if(e===1)f.push+=110*this.k;else this.wound(f,1)}}
+ wound(f,n){f.t-=n;if(f.t<=0){this.kill(f);this.emit('break',{x:f.x,y:f.y,e:f.e})}else this.emit('crack',{x:f.x,y:f.y,e:f.e})}
  pick(){const w=[1,1,1,1];const o=[0,1,2,3].sort((a,b)=>this.pow[b]-this.pow[a]);
   if(this.has('deepen'))w[o[0]]+=1;if(this.has('even'))w[o[3]]+=1;
   if(this.boss){const e=OPP[this.boss.e];w[e]+=2}
@@ -187,14 +204,14 @@ class Game{
  drop(s){const i=this.stones.indexOf(s);if(i>=0)this.stones.splice(i,1);for(const[k,h]of this.held)if(h.s===s)this.held.delete(k)}
  kill(f){const i=this.foes.indexOf(f);if(i>=0)this.foes.splice(i,1)}
  tick(){this.chain=this.chainT>0?this.chain+1:1;this.chainT=1.6;this.best=Math.max(this.best,this.chain)}
- join(a,b){this.tick();const x=(a.x+b.x)/2,y=(a.y+b.y)/2;b.foe?this.kill(b):this.drop(b);a.t++;a.cd=.13;a.pop=1;if(a.ex>0)a.ex=.7;this.emit('merge',{e:a.e,t:a.t,x,y,chain:this.chain,foe:!!b.foe})}
+ join(a,b){this.tick();const x=(a.x+b.x)/2,y=(a.y+b.y)/2;b.foe?this.kill(b):this.drop(b);a.t++;a.cd=.13;a.pop=1;if(a.ex>0)a.ex=.7;this.emit('merge',{e:a.e,t:a.t,x,y,chain:this.chain,foe:!!b.foe});if(a.t===4)this.grace(a.e,x,y)}
  burst(a,b){const x=(a.x+b.x)/2,y=(a.y+b.y)/2,t=a.t;this.tick();this.drop(a);
   if(b.boss){this.kill(b);this.emit('burst',{a:a.e,b:b.e,t,x,y,r:900,chain:this.chain});return this.birth(x,y)}
   b.foe?this.kill(b):this.drop(b);
-  const r=t===4?2000:[0,112,150,200][t]*(this.has('grav')?1.4:1)*Math.max(1.06,this.k*1.06);
+  const r=t===4?2000:[0,112,150,200][t]*(this.has('grav')?1.4:1)*(this.bless[0]>0?1.6:1)*Math.max(1.06,this.k*1.06);
   for(const s of this.stones){const d=Math.hypot(s.x-x,s.y-y);if(d<r&&!this.isHeld(s)&&!(s.orb>=0)){s.ex=.95;s.px=x;s.py=y}}
   for(const f of[...this.foes]){const d=Math.hypot(f.x-x,f.y-y);if(f.boss){this.shove(f,t*5);continue}
-   if(d<r){f.t-=t;f.push+=26;if(f.t<=0){this.kill(f);this.emit('break',{x:f.x,y:f.y,e:f.e})}else this.emit('crack',{x:f.x,y:f.y,e:f.e})}}
+   if(d<r){f.push+=26;this.wound(f,t+(this.bless[0]>0?1:0))}}
   this.light([0,1,2,4,10][t]*(1+Math.min(1,(this.chain-1)*.1)));
   this.emit('burst',{a:a.e,b:b.e,t,x,y,r,chain:this.chain,foe:!!b.foe});
   if(this.ld&&t===3){const k=a.e<2?0:1;this.addOrb(k,x,y);this.emit('orb',{o:k,x,y})}}
@@ -226,7 +243,7 @@ class Game{
   for(const f of this.foes){const r=this.react(s,f);if(r&&!(f.boss&&r!==2)&&Math.hypot(s.x-f.x,s.y-f.y)<(this.rad[s.t]+(f.boss?54*this.k:this.rad[f.t]))*(held?.8:.9)){r===1?this.join(s,f):this.burst(s,f);return}}
   for(const o of this.stones){const r=this.react(s,o);if(r&&!(held&&this.isHeld(o)&&o.id<s.id)&&Math.hypot(s.x-o.x,s.y-o.y)<(this.rad[s.t]+this.rad[o.t])*k){r===1?this.join(s,o):this.burst(s,o);return}}}
  step(dt){if(this.mode!=='play')return;this.t+=dt;
-  if(!this.tut)this.time+=dt;if(this.chainT>0)this.chainT-=dt;if(this.calm>0)this.calm-=dt;
+  if(!this.tut)this.time+=dt;for(let i=0;i<4;i++)this.bless[i]=Math.max(0,this.bless[i]-dt);if(this.chainT>0)this.chainT-=dt;if(this.calm>0)this.calm-=dt;
   // 運んでいる石
   for(const h of[...this.held.values()]){const s=h.s,n=Math.max(1,Math.ceil(Math.hypot(h.x-s.x,h.y-s.y)/14)),e=1-Math.exp(-26*dt),tx=s.x+(h.x-s.x)*e,ty=s.y+(h.y-s.y)*e,ox=s.x,oy=s.y;
    for(let i=1;i<=n;i++){s.x=ox+(tx-ox)*i/n;s.y=oy+(ty-oy)*i/n;this.touch(s,true);if(!this.isHeld(s)||this.mode!=='play')break}
@@ -239,16 +256,19 @@ class Game{
    const rx=Math.min(this.rx0+(this.rx1-this.rx0)*s.q,Math.max(this.rx0*.9,this.W/2-this.rad[s.t]*.9)),ry=this.ry0+(this.ry1-this.ry0)*s.q,dx=s.x-this.cx,dy=s.y-this.cy,n=Math.hypot(dx/rx,dy/ry)||.01,w=.13-.05*s.q;
    let vx=-dy*rx/ry*w-dx/n*(n-1)*1.1,vy=dx*ry/rx*w-dy/n*(n-1)*1.1;
    for(const o of this.stones)if(o!==s&&!this.isHeld(o)){const ax=s.x-o.x,ay=s.y-o.y,l=Math.hypot(ax,ay)||1,m=(this.rad[s.t]+this.rad[o.t])*1.25;if(l<m){vx+=ax/l*(m-l)*2.2;vy+=ay/l*(m-l)*2.2}}
+   // 風の恵み：同じ石どうしが寄り合い、触れたら合成する
+   if(this.bless[2]>0&&s.t<4&&s.e>=0&&!(s.cd>0)){let b=null,l=170*this.k;for(const o of this.stones)if(o!==s&&o.e===s.e&&o.t===s.t&&!this.isHeld(o)&&!(o.ex>0||o.fly>0)){const q=Math.hypot(o.x-s.x,o.y-s.y);if(q<l){l=q;b=o}}
+    if(b){if(l<(this.rad[s.t]+this.rad[b.t])*.84){this.join(s,b);continue}vx+=(b.x-s.x)/l*70;vy+=(b.y-s.y)/l*70}}
    if(this.has('magnet'))for(const h of this.held.values())if(h.s.t<4&&s.e>=0&&h.s.t===s.t&&h.s.e===s.e){const ax=h.s.x-s.x,ay=h.s.y-s.y,l=Math.hypot(ax,ay)||1;if(l<130){vx+=ax/l*130;vy+=ay/l*130}}
    const e=Math.min(1,dt*4);s.vx+=(vx-s.vx)*e;s.vy+=(vy-s.vy)*e;s.x+=s.vx*dt;s.y+=s.vy*dt}
   // 混沌
-  for(const f of[...this.foes]){f.born+=dt;const dx=this.cx-f.x,dy=this.cy-f.y,d=Math.hypot(dx,dy)||1;let v=f.v;if(f.push>0){const p=Math.min(f.push,dt*150);f.push-=p;if(d<this.fh/2+60)v-=p/dt}
+  for(const f of[...this.foes]){f.born+=dt;const dx=this.cx-f.x,dy=this.cy-f.y,d=Math.hypot(dx,dy)||1;let v=f.v*(this.bless[1]>0&&!f.boss?.45:1);if(f.push>0){const p=Math.min(f.push,dt*150);f.push-=p;if(d<this.fh/2+60)v-=p/dt}
    f.x+=dx/d*v*dt;f.y+=dy/d*v*dt;
    if(d<this.R+(f.boss?44*this.k:this.rad[f.t]*.5)){this.kill(f);if(f.boss)return this.fall('大いなる混沌が、星をのみこんだ。');this.hits++;this.emit('hit',{x:f.x,y:f.y,e:f.e});
     if(this.tut)continue;if(this.rings<=0)return this.fall('光輪が尽きたところに、混沌が落ちた。');this.rings--}}
   if(this.tut)return;
   if(this.ld&&this.due&&!this.boss&&this.calm<=0){this.due=0;const o=this.addOrb(this.nk);this.emit('orb',{o:this.nk,x:o.x,y:o.y,come:1});this.nk=1-this.nk}
-  const n=this.stones.filter(s=>s.e>=0).length;this.spawnT-=dt;if(this.spawnT<=0&&n<24){this.spawnT=n<9?.32:n<15?.7:1.15;const s=this.add(this.pick(),this.has('rich')&&this.rng()<.25?2:1);this.emit('spawn',{s})}
+  const n=this.stones.filter(s=>s.e>=0).length;this.spawnT-=dt;if(this.spawnT<=0&&n<24){this.spawnT=n<9?.32:n<15?.7:1.15;const s=this.add(this.pick(),(this.has('rich')&&this.rng()<.25)||(this.bless[3]>0&&this.rng()<.6)?2:1);this.emit('spawn',{s})}
   if(this.calm<=0){this.foeT-=dt;if(this.foeT<=0){const A=AGES[this.age];this.foeT=A.foe*(1-.032*this.hard())*(this.boss?1.7:1)*(.75+this.rng()*.5);let r=this.rng(),t=1;while(t<3&&(r-=A.tier[t-1])>0)t++;this.addFoe(Math.floor(this.rng()*4),t)}}}
  fall(why){this.mode='lost';this.falls++;this.save.falls=this.falls;this.save.hits=this.hits;this.save.time=this.time;this.held.clear();this.emit('fall',{why})}
 }
@@ -323,7 +343,7 @@ const MU={c:null,on:true,run:false,song:0,lv:[0,0,0,0],want:[0,0,0,0],age:0,mood
   else if(e===1){this.tone(f,t,{d:1.5,g,to});this.tone(f*2.01,t,{d:.9,g:g*.36,to});this.tone(f*3.98,t,{d:.4,g:g*.13,to})}
   else if(e===2){this.tone(f,t,{type:'triangle',d:1.3,g:g*.8,a:.05,to});this.tone(f*2,t,{d:1,g:g*.25,a:.08,to});this.hush(t,{d:.35,g:g*.16,f:f*2,q:3,a:.04,to})}
   else{this.tone(f/2,t,{d:.9,g:g*1.1,to});this.tone(f*2,t,{type:'triangle',d:.2,g:g*.4,to});this.tone(f*5,t,{d:.06,g:g*.15,to})}},
- start(song,age,mood='play'){this.song=((song%6)+6)%6;this.age=age;this.mood=mood;this.st=0;this.bar=0;this.lastK=-1;this.hue=this.hueN=this.hueReq=0;this.pads=null;this.base=this.chord;this.run=true;if(this.c){this.next=this.c.currentTime+.08;this.tint()}},
+ start(song,age,mood='play'){this.song=((song%6)+6)%6;this.age=age;this.mood=mood;this.st=0;this.bar=0;this.lastK=-1;this.hue=this.hueN=this.hueReq=0;this.pads=null;this.bless=[0,0,0,0];this.base=this.chord;this.run=true;if(this.c){this.next=this.c.currentTime+.08;this.tint()}},
  stop(){this.run=false},
  tint(){if(!this.c)return;this.lp.frequency.setTargetAtTime({play:3200+this.age*1900,dark:750,sabi:15000,rest:5200}[this.mood]*(this.hue>0?1.9:this.hue<0?.4:1),this.c.currentTime,.5)},
  setMood(m,now){this.mood=m;this.bar=0;if(now&&this.c){this.st=0;this.next=this.c.currentTime+.05}this.tint()},
@@ -336,7 +356,7 @@ const MU={c:null,on:true,run:false,song:0,lv:[0,0,0,0],want:[0,0,0,0],age:0,mood
   if(s===0){const b=this.bar++,sec=this.mood==='sabi'?2:this.mood==='dark'?3:SEQ[this.age][Math.floor(b/4)%3];this.chord=P[sec][b%4];this.n=0;if(this.hueN>0&&--this.hueN===0){this.hue=0;this.tint()}this.base=this.chord;this.chord=this.shade(this.base);this.pad(late?this.c.currentTime+.02:t)}
   if(late)return;
   if(s%4===0)this.beatAt=t;
-  const[bs,T]=this.chord,[f,w,a,e]=this.lv,B=this.sd,sb=this.mood==='sabi',dk=this.mood==='dark',bar=this.bar;let bb=bs;while(bb>47)bb-=12;while(bb<33)bb+=12;
+  const bl=this.bless,solo=bl.some(Boolean),[f,w,a,e]=solo?this.lv.map((v,i)=>bl[i]?Math.max(v,.8):v*.55):this.lv,[bs,T]=this.chord,B=this.sd,sb=this.mood==='sabi',dk=this.mood==='dark',bar=this.bar;let bb=bs;while(bb>47)bb-=12;while(bb<33)bb+=12;
   // 土：低音と、深い太鼓
   if(e>.04){if(s===0||(e>.35&&s===10)||(e>.65&&s===6))this.tone(hz(bb+(s===6?7:0)),t,{type:'triangle',d:B*(s?3.5:7),g:.1+.09*e,lp:420});if(s===0||(e>.3&&s===8))this.tone(92,t,{d:.34,g:.12+.16*e,slide:.45})}
   // 火：拍を刻む
@@ -346,6 +366,12 @@ const MU={c:null,on:true,run:false,song:0,lv:[0,0,0,0],want:[0,0,0,0],age:0,mood
   if(w>.04){const ev=w>.6?1:w>.28?2:4;if(s%ev===0){const i=(s/ev|0),ord=[0,2,4,5,3,1,4,2],m=T[ord[(i+bar*2)%8]]+(w>.45&&i%8===7?12:0),v=this.tone(hz(m),t,{d:.85,g:.026+.026*w});v.connect(this.echo);this.tone(hz(m+12),t,{d:.3,g:.008+.01*w})}}
   // 風：息と、長くのびる声
   if(a>.04&&(s===0||(a>.4&&s===8))){this.hush(t,{d:B*8,g:.012+.03*a,f:500,f1:1500,q:1.2,a:B*3.4});const m=T[(s?4:3)-(bar%2)];this.tone(hz(m),t,{type:'triangle',d:B*(a>.4?8:14),g:.02+.032*a,a:B*1.6,lp:1800});if(a>.6)this.tone(hz(m+7>84?m-5:m+7),t,{d:B*8,g:.02*a,a:B*2})}
+  // 真理の恵み：その元素の楽器がひとりで歌う
+  if(solo&&!sb){const up=dk?-12:0;
+   if(bl[0]&&[0,3,6,8,11,14].includes(s)){const m=T[[0,2,4,1,3,5][[0,3,6,8,11,14].indexOf(s)]]+up;this.tone(hz(m),t,{type:'sawtooth',d:.2,g:.05,lp:2600,to:this.voice});this.tone(hz(m-12),t,{type:'triangle',d:.24,g:.06,to:this.voice})}
+   if(bl[1]){const m=T[[0,3,5,4,2,5,3,1][(s+bar*3)%8]]+12+up,v=this.tone(hz(m),t,{d:.7,g:s%4?.03:.046,to:this.voice});if(s%2===0)v.connect(this.echo)}
+   if(bl[2]&&s%8===0){const m=T[[5,3,4,2][(bar*2+s/8)%4]]+up;this.tone(hz(m),t,{type:'triangle',d:B*9,g:.062,a:B*1.4,lp:3000,to:this.voice});this.tone(hz(m)*1.004,t,{d:B*9,g:.04,a:B*2,to:this.voice});this.hush(t,{d:B*8,g:.02,f:900,f1:2400,q:1.4,a:B*3,to:this.voice})}
+   if(bl[3]&&[0,3,6,10,12].includes(s)){this.tone(s===0||s===10?82:110,t,{d:.3,g:.17,slide:.5,to:this.fx});this.tone(hz(bb+[0,0,7,12,7][[0,3,6,10,12].indexOf(s)]),t,{type:'triangle',d:B*2.4,g:.1,lp:700,to:this.voice})}}
   // サビ：星の歌
   if(sb){const mel=[5,-1,-1,4,-1,-1,3,-1,4,-1,2,-1,3,-1,-1,-1],k=mel[(s+(bar%2?0:2))%16];if(k>=0)this.sing([1,2,1,3][bar%4],hz(T[k]+12),t,.05,this.band);if(s===0)this.tone(hz(bb-12<28?bb:bb-12),t,{d:B*15,g:.12,a:.03})}
   if(dk){if(s===0||s===3)this.tone(56-s,t,{d:.24,g:.34,to:this.fx,slide:.7});if(s===8)this.tone(hz(bb+1),t,{type:'sawtooth',d:B*7,g:.035,a:.3,lp:300,to:this.fx})}},
@@ -367,6 +393,9 @@ const MU={c:null,on:true,run:false,song:0,lv:[0,0,0,0],want:[0,0,0,0],age:0,mood
   else{const f=hz(b>40?b-12:b);[[1,.2,3.4],[2.76,.045,2.6],[5.4,.018,1.6]].forEach(([m,g,d])=>this.tone(f*m,n,{d,g,a:.02,to:this.voice}));this.hush(n,{d:1.6,g:.03,f:240,f1:90,q:.8,a:.5,to:this.fx})}},
  // 使う：光は駆け上がり、闇は駆け下りる。そのあと和音が転じる
  use(k){if(!this.ok())return;this.hueReq=k===0?1:-1;const n=this.c.currentTime+.01,T=this.chord[1];(k===0?[0,1,2,3,4,5]:[5,4,3,2,1,0]).forEach((i,j)=>this.sing(k===0?1:3,hz(T[i]+(k===0?12:-12)),n+j*.055,.05+(k===1?.03:0)));if(k===1)this.tone(196,n,{type:'triangle',d:.9,g:.1,slide:.45,lp:600,to:this.fx})},
+ // 真理の恵みが始まる：その元素の声が、2オクターブを駆け上がる
+ bless:[0,0,0,0],
+ grace(e){if(!this.ok())return;const n=this.c.currentTime,T=this.chord[1],T0=this.slot()||n+.02,q=this.sd*.5;[0,2,4,5].forEach((i,k)=>this.sing(e,hz(T[i]),T0+q*k,.05));[0,2,4,5].forEach((i,k)=>this.sing(e,hz(T[i]+12),T0+q*(k+4),.045));this.hush(n,{d:1.3,g:.05,f:300,f1:[2200,900,4200,500][e],q:.7,a:.5,to:this.fx});if(e===3||e===0)this.tone(58,n,{d:1.4,g:.24,slide:.7,to:this.fx})},
  crack(){if(!this.ok())return;this.hush(this.c.currentTime,{d:.14,g:.05,f:3800,f1:1200,q:1.4,to:this.fx})},
  foe(){if(!this.ok())return;this.tone(116,this.c.currentTime,{type:'sawtooth',d:.8,g:.035,a:.25,lp:340,slide:.8,to:this.fx})},
  tap(){if(!this.ok())return;this.tone(hz(this.chord[1][3]),this.c.currentTime,{d:.25,g:.05,to:this.fx})},
@@ -381,7 +410,7 @@ const $=s=>document.querySelector(s),glc=$('#gl'),fxc=$('#fx'),X=fxc.getContext(
 const HEX=['#ff6a45','#4d9cff','#3fe0a6','#ffbe45'],COL=[[1,.3,.13],[.16,.46,1],[.12,.86,.58],[1,.64,.12]];
 // 印：火△・水▽・風△に線・土▽に線。上下逆さどうしが対消滅する
 const sign=(e,c='currentColor')=>{const u=e%2===0;return`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="${u?'M12 4 21 19.5H3Z':'M12 20 21 4.5H3Z'}"/>${e>1?`<path d="M${u?'6 14.4H18':'6 9.6H18'}"/>`:''}</svg>`};
-let store={stars:{},run:null,tut:0,snd:1,song:0,tutLd:0,early:0};try{Object.assign(store,JSON.parse(localStorage.getItem('hoshiumi.v1')||'{}'))}catch(e){}
+let store={stars:{},run:null,tut:0,snd:1,song:0,tutLd:0,early:0,met:[0,0,0,0]};try{Object.assign(store,JSON.parse(localStorage.getItem('hoshiumi.v1')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('hoshiumi.v1',JSON.stringify(store))}catch(e){}};
 MU.on=!!store.snd;
 
@@ -490,7 +519,7 @@ function lastStar(){const l=Object.values(store.stars).sort((a,b)=>b.at-a.at)[0]
 const shut=()=>document.querySelectorAll('.ov').forEach(o=>o.hidden=true);
 const open=id=>{shut();if(id)$('#'+id).hidden=false};
 function say(t){const s=$('#say');if(!t){s.hidden=true;return}s.hidden=false;s.innerHTML=t.split(/(?<=[。、])/).map(x=>`<span>${x}</span>`).join('')}
-let callN=0,callT=0;function call(a,b){const c=$('#call');c.innerHTML=`<div class="big"></div><p></p>`;c.firstChild.textContent=a;c.lastChild.innerHTML=(b||'').split(/(?<=。)/).map(x=>`<span>${x}</span>`).join('');callT=clock+2.6;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');const n=++callN;setTimeout(()=>{if(n===callN)c.classList.remove('on')},3300)}
+let callN=0,callT=0;function call(a,b){const c=$('#call');c.innerHTML=`<div class="big"></div><p></p>`;c.firstChild.textContent=a;c.lastChild.innerHTML=(b||'').split(/(?<=[。、])/).map(x=>`<span>${x}</span>`).join('');callT=clock+2.6;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');const n=++callN;setTimeout(()=>{if(n===callN)c.classList.remove('on')},3300)}
 function clearFx(){parts.length=texts.length=waves.length=0;trails.clear();drags.clear()}
 function title(){scene='title';G=null;paused=false;clearFx();$('#hud').hidden=true;say('');open('title');lastStar();const n=found();$('#found').textContent=n?`見つけた星 ${n} / 16`+(n<CH2?`。あと${CH2-n}つで第二章`:'。第二章 光と闇'):'';$('#bCont').hidden=!store.run;if(store.run)$('#bCont').textContent=`つづきから（${store.run.eclipse?'大蝕':AGES[store.run.age].n}）`;MU.want=titleStar.pow.map(v=>Math.min(1,v/90));MU.start(titleStar.song||0,2,'rest')}
 function newGame(run){clearFx();G=new Game(W,H,sT,sB,Math.random,Math.min(15,found()),ldOn());if(run)G.load(run);else{G.song=store.song;store.song=(store.song+1)%6}
@@ -532,6 +561,7 @@ function events(){for(const e of G.ev.splice(0)){
  if(e.k==='merge'){MU.merge(e.e,e.t,e.chain);spark(e.x,e.y,HEX[e.e],8+e.t*5,90+e.t*30);waves.push({x:e.x,y:e.y,r:G.rad[e.t]*2.4,l:1,c:HEX[e.e],w:2});if(e.t>=3)texts.push({x:e.x,y:e.y-34,t:TN[e.t],l:1,z:e.t===4?26:19});if(e.t===4){flash=Math.max(flash,.25);slow=.3}tutEv('merge')}
  else if(e.k==='burst'){MU.burst(e.a,e.b,e.t,e.chain);spark(e.x,e.y,HEX[e.a],10+e.t*8,170+e.t*50);spark(e.x,e.y,HEX[e.b],10+e.t*8,170+e.t*50);waves.push({x:e.x,y:e.y,r:Math.min(e.r,Math.max(W,H)),l:1,c:'#ffffff',w:2+e.t,g:1});shake=Math.max(shake,e.t*2.2);if(e.t>2)slow=.25;if(e.t===4)flash=Math.max(flash,.6);tutEv(e.foe?'foeburst':'burst')}
  else if(e.k==='give'){MU.give(e.e,e.t);const n=10+e.t*8;for(let i=0;i<n;i++){const a=Math.random()*6.283,q=G.gr*(.7+Math.random()*.7);parts.push({x:G.cx+Math.cos(a)*q,y:G.cy+Math.sin(a)*q,vx:-Math.cos(a)*q*1.3-Math.sin(a)*70,vy:-Math.sin(a)*q*1.3+Math.cos(a)*70,c:HEX[e.e],l:1,d:1.3,r:1.2+Math.random()*2})}texts.push({x:G.cx,y:G.cy-G.gr-20,t:(G.boss?'極光 +':'+')+e.v,l:1,z:20+e.t*3,c:HEX[e.e]});beat=1;tutEv('give')}
+ else if(e.k==='grace'){MU.grace(e.e);const c=HEX[e.e],far=Math.max(W,H);waves.push({x:e.x,y:e.y,r:far,l:1.15,c,w:9,g:1});waves.push({x:e.x,y:e.y,r:far*.6,l:1,c,w:4});spark(e.x,e.y,c,44,330);if(store.met[e.e])texts.push({x:e.x,y:e.y+G.rad[4]+34,t:EL[e.e]+'の恵み',l:1.4,z:24,c});else{store.met[e.e]=1;keep();slow=1.1;call(EL[e.e]+'の恵み',GRACE[e.e].d+'。')}}
  else if(e.k==='orb'){MU.orb(e.o);waves.push({x:e.x,y:e.y,r:90*G.k,l:1,c:e.o?'#b9a3ff':'#ffe9a8',w:3});spark(e.x,e.y,e.o?'#b9a3ff':'#ffe9a8',22,120);texts.push({x:e.x,y:e.y-44,t:ORB[e.o],l:1.25,z:28,c:e.o?'#7a5cff':'#ffb52e'});tutEv('orb')}
  else if(e.k==='use'){MU.use(e.o);const c=e.o?'#b9a3ff':'#ffe9a8';if(e.o)for(let i=0;i<34;i++){const a=Math.random()*6.283,q=60+Math.random()*70;parts.push({x:e.x+Math.cos(a)*q,y:e.y+Math.sin(a)*q,vx:-Math.cos(a)*q*2.4-Math.sin(a)*90,vy:-Math.sin(a)*q*2.4+Math.cos(a)*90,c:i%2?c:HEX[e.e],l:1,d:1.7,r:1.4+Math.random()*2})}else{spark(e.x,e.y,c,34,190);spark(e.x,e.y,HEX[e.e],14,120)}waves.push({x:e.x,y:e.y,r:150*G.k,l:1,c,w:4,g:1});waves.push({x:e.x,y:e.y,r:80*G.k,l:1,c:HEX[e.e],w:3});flash=Math.max(flash,e.o?0:.18);texts.push({x:e.x,y:e.y-46,t:e.foe?(e.o?'反転':'浄化'):e.o?'反転 '+EL[e.e]:'昇華 '+TN[e.t],l:1.1,z:22,c:HEX[e.e]});tutEv('use')}
  else if(e.k==='orbmiss'){texts.push({x:G.cx,y:G.cy-G.gr-22,t:'石の上で離す',l:1.2,z:19})}
@@ -565,18 +595,21 @@ let hudKey='';
 function hud(){const st=starOf(G.pow,G.truths),b=G.boss||(G.age===3?{e:G.bossE}:null),k=[G.age,st&&st.n,!!G.boss,!!b,G.tut].join();if(k===hudKey)return;hudKey=k;
  $('#age').innerHTML=G.tut?`<b>${T?T.S.n:'練習'}</b>`:`${G.boss?'大蝕':AGES[G.age].n}<b>${st?st.n:'まだ名のない星'}</b>`;const o=$('#omen');o.hidden=!b||!!G.tut;if(b)o.innerHTML=`${sign(OPP[b.e],HEX[OPP[b.e]])}<span>${EL[OPP[b.e]]}の真理${G.boss?'をぶつける':'を育てる'}</span>`}
 
+function blessHud(){const on=G&&scene==='play'&&G.mode!=='won'&&G.mode!=='lost';GRACE.forEach((g,e)=>{const d=$('#bless').children[e],b=on?G.bless[e]:0;d.hidden=!(b>0);d.classList.toggle('slim',W<700&&b<GRACE_T-5);if(b>0)d.lastChild.style.transform=`scaleX(${Math.min(1,b/GRACE_T)})`})}
+
 /* ---------- 1コマ ---------- */
 const lerp=(a,b,k)=>a+(b-a)*k;
 function update(dt){clock+=dt;const k=1-Math.exp(-dt*2.2);
  if(scene==='play'&&G&&!paused){const sp=slow>0?.35:1;slow-=dt;
   for(const[id,d]of drags){const h=G.held.get(id);if(!h){drags.delete(id);continue}const e=Math.min(1,(clock-d.at)/.14);G.move(id,d.x+d.dx*(1-e),d.y+d.dy*(1-e)-d.lift*e)}
   let r=dt*sp;while(r>0){const q=Math.min(r,1/60);G.step(q);r-=q}if(G.tut)tutTick(dt);events();if(G&&scene==='play'&&G.mode==='play')hud()}
+ blessHud();
  const cur=G,tot=cur?cur.pow.reduce((a,b)=>a+b,0):0;let ts,ta,tp,td=0,tx,ty,tr;
  if(scene==='title'||!cur){const s=titleStar.pow.reduce((a,b)=>a+b,0);ts=titleStar.pow.map(v=>v/s);ta=1;tp=PAL.title;look.sd=titleStar.seed;const wide=W>760;tr=wide?Math.min(W*.24,H*.38):Math.min(W*.5,H*.25);tx=wide?W/2+95+tr:W*.64;ty=wide?H*.45:H*.54}
  else{ts=tot?cur.pow.map(v=>v/tot):[.25,.25,.25,.25];ta=Math.min(1,tot/TOTAL);look.sd=cur.seed;tx=cur.cx;ty=cur.cy;tr=cur.R*(.66+.34*ta);tp=PAL[cur.age];
   if(scene==='born'){tp=PAL.born;ta=1;tr=Math.min(W*.36,H*.21);tx=W/2;ty=H*.3}else if(cur.boss){tp=PAL.dark;td=1}
   if(cur.mode==='lost')tr*=.6;
-  if(cur.mode!=='won')MU.want=cur.pow.map(v=>Math.min(1,Math.sqrt(v/85)*(v?1:0)));if(cur.mode==='play'&&MU.age!==cur.age){MU.age=cur.age;MU.tint()}}
+  if(cur.mode!=='won')MU.want=cur.pow.map(v=>Math.min(1,Math.sqrt(v/85)*(v?1:0)));if(scene==='play')for(let i=0;i<4;i++)MU.bless[i]=cur.mode!=='won'&&cur.bless[i]>0?1:0;if(cur.mode==='play'&&MU.age!==cur.age){MU.age=cur.age;MU.tint()}}
  for(let i=0;i<4;i++)look.s[i]=lerp(look.s[i],ts[i],k);look.a=lerp(look.a,ta,k);look.dk=lerp(look.dk,td,k);const kind=cur?(tot?starOf(cur.pow,cur.truths).id:''):titleStar.tr?'truth':starOf(titleStar.pow).id;look.tr=lerp(look.tr,kind==='truth'?1:0,k);look.ic=lerp(look.ic,kind==='nf'?1:0,k);for(let i=0;i<3;i++)for(let j=0;j<3;j++)look.pal[i][j]=lerp(look.pal[i][j],tp[i][j],k*.6);
  if(!cam.r){cam.x=tx;cam.y=ty;cam.r=tr}cam.x=lerp(cam.x,tx,k*1.2);cam.y=lerp(cam.y,ty,k*1.2);cam.r=lerp(cam.r,tr,k*1.2);
  flash*=Math.exp(-dt*2.6);shake*=Math.exp(-dt*6);beat*=Math.exp(-dt*5);if(MU.c&&MU.run&&MU.beatAt&&MU.c.currentTime>=MU.beatAt){beat=Math.max(beat,.55);MU.beatAt=0}
@@ -608,6 +641,11 @@ function drawFX(){X.setTransform(D,0,0,D,0,0);X.clearRect(0,0,W,H);
   if(!g.boss&&!g.tut){const n=g.mode==='gift'?1:AGES[g.age].need;X.lineCap='butt';X.lineWidth=6;X.strokeStyle='rgba(255,255,255,.16)';X.beginPath();X.arc(cx,cy,g.gr,0,7);X.stroke();let a=-1.571;for(const s of g.segs){const b=Math.min(4.712,a+6.283*s.v/n);X.strokeStyle=HEX[s.e];X.beginPath();X.arc(cx,cy,g.gr,a+(s.v/n>.02?.012:0),b);X.stroke();a=b}
    const hs=heldS.find(s=>!(s.orb>=0)&&Math.hypot(s.x-cx,s.y-cy)<g.gr);if(hs){const v=hs.t===4&&g.has('vessel')?30:VAL[hs.t],b=Math.min(4.712,a+6.283*v/n);X.globalAlpha=.55+.3*Math.sin(clock*9);X.strokeStyle='#fff';X.beginPath();X.arc(cx,cy,g.gr,a,b);X.stroke();X.globalAlpha=1}}
   if(heldS.some(s=>!(s.orb>=0)&&Math.hypot(s.x-cx,s.y-cy)<g.gr)){X.beginPath();X.arc(cx,cy,g.gr-7,0,7);X.fillStyle='rgba(255,255,255,.1)';X.fill()}}
+  // 真理の恵み：四方の弧が、残り時間とともに縮む
+  X.lineCap='round';for(let e=0;e<4;e++){const b=g.bless[e];if(!(b>0))continue;const m=-1.571+[0,2,1,3][e]*1.571,L=.66*Math.min(1,b/GRACE_T),end=b<3?.45+.55*Math.abs(Math.sin(clock*5)):1;X.globalCompositeOperation='lighter';X.strokeStyle=HEX[e];X.globalAlpha=.28*end;X.lineWidth=13+beat*5;X.beginPath();X.arc(cx,cy,g.gr+10,m-L,m+L);X.stroke();X.globalAlpha=end;X.lineWidth=4;X.beginPath();X.arc(cx,cy,g.gr+10,m-L,m+L);X.stroke();X.globalCompositeOperation='source-over'}X.globalAlpha=1;X.lineCap='butt';
+  // 風：寄り合う石のあいだを結ぶ。水：混沌を包む波紋
+  if(g.bless[2]>0&&g.mode==='play'){X.strokeStyle=HEX[2];X.lineWidth=1.6;for(let i=0;i<g.stones.length;i++)for(let j=i+1;j<g.stones.length;j++){const a=g.stones[i],b=g.stones[j];if(a.t>3||g.react(a,b)!==1)continue;const l=Math.hypot(a.x-b.x,a.y-b.y);if(l>170*g.k)continue;const nx=-(b.y-a.y)*.16*Math.sin(clock*2+i),ny=(b.x-a.x)*.16*Math.sin(clock*2+i);X.globalAlpha=.65*(1-l/(190*g.k));X.beginPath();X.moveTo(a.x,a.y);X.quadraticCurveTo((a.x+b.x)/2+nx,(a.y+b.y)/2+ny,b.x,b.y);X.stroke()}X.globalAlpha=1}
+  if(g.bless[1]>0)for(const f of g.foes){if(f.boss)continue;for(const o of[0,.5]){const q=(clock*.6+o+f.id*.13)%1;X.beginPath();X.arc(f.x,f.y,g.rad[Math.max(1,f.t)]*(1+q*.9),0,7);X.strokeStyle='#8cc4ff';X.lineWidth=2;X.globalAlpha=(1-q)*.75;X.stroke()}}X.globalAlpha=1;
   // 混沌の道すじ
   for(const f of g.foes){const d=Math.hypot(f.x-cx,f.y-cy)||1,ux=(f.x-cx)/d,uy=(f.y-cy)/d,near=1-Math.min(1,(d-g.gr)/(g.fh*.32));X.strokeStyle='#ff5b8f';X.globalAlpha=.14+.5*Math.max(0,near)*(.6+.4*Math.sin(clock*10));X.lineWidth=1.4;X.setLineDash([3,7]);X.beginPath();X.moveTo(f.x,f.y);X.lineTo(cx+ux*g.gr,cy+uy*g.gr);X.stroke();X.setLineDash([]);
    const r=f.boss?56*G.k:G.rad[Math.max(1,f.t)],L=f.boss?150:62;const gr=X.createLinearGradient(f.x,f.y,f.x+ux*L,f.y+uy*L);gr.addColorStop(0,'rgba(255,61,120,.5)');gr.addColorStop(1,'rgba(255,61,120,0)');X.globalAlpha=1;X.globalCompositeOperation='lighter';X.fillStyle=gr;X.beginPath();X.moveTo(f.x-uy*r*.7+ux*r*.7,f.y+ux*r*.7+uy*r*.7);X.lineTo(f.x+ux*L,f.y+uy*L);X.lineTo(f.x+uy*r*.7+ux*r*.7,f.y-ux*r*.7+uy*r*.7);X.fill();X.globalCompositeOperation='source-over';
@@ -642,7 +680,7 @@ $('#grid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;for(con
  if(o){MU.init();MU.want=o.pow.map(v=>Math.min(1,v/80));MU.lv=MU.want.slice();MU.start(o.song||0,2,'sabi')}else MU.tap()};
 
 // 第二章のきまりは、開いてから見せる
-function help(){const o=ldOn();for(const x of document.querySelectorAll('[data-ld]'))x.hidden=!o;$('#ldYet').hidden=o;$('#bTut2').textContent=o?'光と闇の練習':'第二章を先に試す';$('#bEarly').hidden=!(store.early&&found()<CH2);open('help')}
+function help(){const o=ldOn();$('#graces').innerHTML=GRACE.map((g,e)=>`<span>${sign(e,HEX[e])}${store.met[e]?g.d:'まだ出会っていない恵み'}</span>`).join('');for(const x of document.querySelectorAll('[data-ld]'))x.hidden=!o;$('#ldYet').hidden=o;$('#bTut2').textContent=o?'光と闇の練習':'第二章を先に試す';$('#bEarly').hidden=!(store.early&&found()<CH2);open('help')}
 
 /* ---------- ボタン ---------- */
 const on=(id,f)=>$(id).addEventListener('click',()=>{MU.init();MU.tap();f()});
@@ -654,8 +692,9 @@ on('#bSnd',()=>{store.snd=store.snd?0:1;keep();MU.mute(!store.snd);$('#bSnd').te
 on('#bRetry',()=>{const s=G.song;G.load(G.save);G.song=s;clearFx();open('');hudKey='';MU.start(G.song,G.age,G.boss?'dark':'play');saveRun();if(!G.boss)call(AGES[G.age].n,'もう一度、ここから')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();MU.c&&MU.c.suspend&&MU.c.suspend()}else if(MU.c)MU.c.resume().catch(()=>{})});
 addEventListener('keydown',e=>{if(e.key==='Escape')paused?$('#bResume').click():pause()});
+$('#bless').innerHTML=GRACE.map((g,e)=>`<div hidden style="--c:${HEX[e]}">${sign(e,HEX[e])}<span>${g.s}</span><i></i></div>`).join('');
 $('#pairs').innerHTML=[[0,1],[2,3]].map(p=>`<div>${p.map(e=>`${sign(e,HEX[e])}${EL[e]}`).join('<span>と</span>')}</div>`).join('');
-if(document.fonts&&document.fonts.load)document.fonts.load('700 30px "Zen Old Mincho"','連鎖光核真理極光輝石闇昇華反転浄化火水風土の上で離す +0123456789').catch(()=>{});
+if(document.fonts&&document.fonts.load)document.fonts.load('700 30px "Zen Old Mincho"','連鎖光核真理極光輝石闇昇華反転浄化恵み火水風土の上で離す +0123456789').catch(()=>{});
 fit();title();requestAnimationFrame(frame);
 window.HOSHI={go,help,get T(){return T},starOf,get G(){return G},set G(g){G=g},store,update,drawGL,drawFX,newGame,tutorial,events,chart,title,look,cam,get scene(){return scene},set scene(s){scene=s},open};
 }
