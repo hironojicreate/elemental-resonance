@@ -109,5 +109,6 @@
 - `node tools/hoshiumi/test/tutorial.js`：練習を指の操作で最後まで。
 - `node tools/hoshiumi/test/chapter2.js`：第二章の開く条件・きまり・保存・練習5段。
 - `node tools/hoshiumi/test/grace.js`：真理の恵みの条件・効き目・時間・保存・初めての説明。
+- `node tools/hoshiumi/test/loop.js`：一コマずつ本当に描きながら、星を創りきる。**演出を足したら必ず回す**。2026-12-29、真理を作った瞬間に画面が止まる不具合を出した。恵みの波紋の寿命を 1.15 で始めたため、最初の一コマで半径が負になり、描く処理が失敗して次のコマが予約されなかった。ほかの試験は、進めてから描いていたので見逃した。いまは `frame` が次のコマを先に予約し、一コマ失敗しても続く（`safe`）。
 - `node tools/hoshiumi/test/full-run.js`：授かりもの・つづきから・砕けてやり直し・誕生・星図。
 - 保存は `localStorage` の `hoshiumi.v1`。

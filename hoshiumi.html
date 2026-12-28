@@ -629,7 +629,7 @@ function drawGL(){if(!gl||lostGL)return;const sx=calm?0:(Math.random()-.5)*shake
  for(const s of[...G.foes,...G.stones.filter(s=>!heldT.includes(s)),...heldT]){const b=Math.min(1,s.born*3),r=(s.boss?56*G.k:G.rad[Math.max(1,s.t)])*(s.foe?1.02:s.t===1?1.18:1.08)*b*(1+(s.pop>0?s.pop*.35:0))*(heldT.includes(s)?1.14:1);quad(PR.st,Q(s.x,s.y,r*1.7*(s.orb>=0?1.12:1)),{uC:s.orb>=0?[1,.86,.58]:COL[s.e],uK:s.orb>=0?5+s.orb:s.t,uT:clock%2000,uH:s.rot,uCh:s.foe?1:0,uX:s.ex>0?1:heldT.includes(s)?.6:0,uB:beat,uPx:1/(r*D)})}}
 
 function glyph(e,x,y,r,a=1,w=1.7){X.globalAlpha=a;X.strokeStyle='#fff';X.lineWidth=w;X.lineJoin='round';const u=e%2===0?-1:1;X.beginPath();X.moveTo(x,y+u*r);X.lineTo(x+r*.95,y-u*r*.7);X.lineTo(x-r*.95,y-u*r*.7);X.closePath();if(e>1){X.moveTo(x-r*.62,y+u*r*.06);X.lineTo(x+r*.62,y+u*r*.06)}X.stroke();X.globalAlpha=1}
-function drawFX(){X.setTransform(D,0,0,D,0,0);X.clearRect(0,0,W,H);
+function drawFX(){X.setTransform(D,0,0,D,0,0);X.globalCompositeOperation='source-over';X.globalAlpha=1;X.shadowBlur=0;X.setLineDash([]);X.clearRect(0,0,W,H);
  if(G&&scene==='play'){const g=G,cx=g.cx,cy=g.cy,heldS=[...g.held.values()].map(h=>h.s);
   // 巡りの道
   X.strokeStyle='#fff';X.lineWidth=1;X.globalAlpha=.07;for(const q of[.1,.45,.8]){X.beginPath();X.ellipse(cx,cy,g.rx0+(g.rx1-g.rx0)*q,g.ry0+(g.ry1-g.ry0)*q,0,0,7);X.stroke()}X.globalAlpha=1;
@@ -659,13 +659,15 @@ function drawFX(){X.setTransform(D,0,0,D,0,0);X.clearRect(0,0,W,H);
   over=mouse&&!paused&&!g.held.size?g.near(mouse[0],mouse[1],46):null;if(over){X.beginPath();X.arc(over.x,over.y,g.rad[over.t]*(over.t===1&&!(over.orb>=0)?.92:1.06),0,7);X.strokeStyle='#fff';X.lineWidth=2;X.globalAlpha=.75;X.stroke();X.globalAlpha=1}const cu=g.held.size?'grabbing':over?'grab':'';if(fxc.style.cursor!==cu)fxc.style.cursor=cu;
   // 連鎖の数
   if(g.chain>=3&&g.chainT>0&&clock>callT&&g.mode==='play'){X.globalAlpha=Math.min(1,g.chainT*1.5);X.fillStyle='#fff';X.textAlign='center';X.font=`700 ${Math.min(46,26+g.chain)}px "Zen Old Mincho",serif`;X.shadowColor='#0008';X.shadowBlur=10;X.fillText(g.chain+' 連鎖',cx,Math.max(150,cy-g.fh*.33));X.shadowBlur=0;X.globalAlpha=1}}
- X.globalCompositeOperation='lighter';for(const w of waves){const e=1-w.l,r=w.r*(1-Math.pow(1-e,3));X.globalAlpha=w.l*w.l*.85;X.strokeStyle=w.c;X.lineWidth=w.w*(1+w.l*2);X.beginPath();X.arc(w.x,w.y,r,0,7);X.stroke();if(w.g){X.globalAlpha=w.l*w.l*.12;X.fillStyle=w.c;X.fill()}}
+ X.globalCompositeOperation='lighter';for(const w of waves){const e=Math.max(0,1-w.l),r=w.r*(1-Math.pow(1-e,3));X.globalAlpha=w.l*w.l*.85;X.strokeStyle=w.c;X.lineWidth=w.w*(1+w.l*2);X.beginPath();X.arc(w.x,w.y,r,0,7);X.stroke();if(w.g){X.globalAlpha=w.l*w.l*.12;X.fillStyle=w.c;X.fill()}}
  for(const p of parts){X.globalAlpha=Math.min(1,p.l*1.4);X.fillStyle=p.c;X.beginPath();X.arc(p.x,p.y,p.r*(.4+p.l*.8),0,7);X.fill()}
  X.globalCompositeOperation='source-over';for(const t of texts){X.globalAlpha=Math.min(1,t.l*1.6);X.font=`700 ${t.z}px "Zen Old Mincho",serif`;X.textAlign='center';X.fillStyle='#fff';X.shadowColor=t.c||'#000a';X.shadowBlur=12;X.fillText(t.t,t.x,t.y);X.shadowBlur=0}
  if(Math.abs(flash)>.01){X.globalAlpha=Math.min(calm?.3:1,Math.abs(flash));X.fillStyle=flash>0?'#fffaf0':'#5c0420';X.fillRect(0,0,W,H)}X.globalAlpha=1}
 // WebGL が使えないとき
 function plain(){const g=X.createLinearGradient(0,0,0,H);look.pal.forEach((c,i)=>g.addColorStop(i/2,`rgb(${c.map(v=>v*255|0)})`));X.globalCompositeOperation='destination-over';if(G&&scene==='play')for(const s of[...G.stones,...G.foes]){X.beginPath();X.arc(s.x,s.y,s.boss?56*G.k:G.rad[Math.max(1,s.t)],0,7);X.fillStyle=s.orb>=0?(s.orb?'#1a1230':'#fff0bd'):HEX[s.e];X.fill();if(s.foe){X.lineWidth=5;X.strokeStyle='#ff3d78';X.stroke()}}X.beginPath();X.arc(cam.x,cam.y,cam.r,0,7);const o=look.s.indexOf(Math.max(...look.s));X.fillStyle=HEX[o];X.fill();X.fillStyle=g;X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over'}
-let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(dt>0&&dt<.05){ft=ft*.97+dt*30;if(++fn>150&&ft>25&&Math.min(cap,devicePixelRatio||1)>1){cap=Math.max(1,Math.min(cap,devicePixelRatio||1)-.4);fn=0;ft=16;fit()}}if(!window.__hold){update(dt);if($('#chart').hidden&&$('#help').hidden)drawGL();drawFX();if(!gl)plain()}requestAnimationFrame(frame)}
+// 一コマの失敗でゲームを止めない。次のコマを先に予約し、同じ失敗は一度だけ記録へ出す
+const failed=new Set(),safe=f=>{try{f()}catch(e){if(!failed.has(e.message)){failed.add(e.message);setTimeout(()=>{throw e})}}};
+let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(dt>0&&dt<.05){ft=ft*.97+dt*30;if(++fn>150&&ft>25&&Math.min(cap,devicePixelRatio||1)>1){cap=Math.max(1,Math.min(cap,devicePixelRatio||1)-.4);fn=0;ft=16;fit()}}if(!window.__hold){safe(()=>update(dt));safe(()=>{if($('#chart').hidden&&$('#help').hidden)drawGL()});safe(drawFX);if(!gl)safe(plain)}}
 
 /* ---------- 星図 ---------- */
 let sel=null,back='title';
