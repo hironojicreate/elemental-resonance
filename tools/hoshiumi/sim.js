@@ -1,4 +1,4 @@
-// 星産みの早送り。腕前の違うボットで、誕生までの割合・時間・当たった数を測る。
+// 創星譜の早送り。腕前の違うボットで、誕生までの割合・時間・当たった数を測る。
 // LVL=見つけた星の数 node tools/hoshiumi/sim.js [局数]
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(process.env.SRC||path.join(__dirname,'../../hoshiumi.html'),'utf8');

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>星産み</title>
+<title>創星譜</title>
 <meta name="claude:search" content="指で石を動かして合成と対消滅を起こし、一つの惑星を誕生させるリアルタイムのゲーム。合成した石を星に捧げて育て、対消滅で迫る混沌から守る。捧げた元素の割合で16種の星が生まれ、星図に集まる。夜明けの宇宙と立体の結晶の見た目。Genesis, planet-making merge survival game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +43,7 @@ p{margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
 #title{justify-content:space-between}
 #title h1{font-size:clamp(60px,19vw,104px);letter-spacing:.04em;margin-top:2vh}
+#title .yomi{font-size:15px;letter-spacing:.5em;margin-top:8px;color:var(--dim)}
 #title .lead{font-size:17px;margin-top:14px;text-shadow:0 1px 12px #0008}
 #title .acts{display:grid;gap:10px}
 #title .found{font-size:14px;text-align:center;text-shadow:0 1px 8px #000a}
@@ -75,12 +76,12 @@ p{margin:0}
 <div id="hud" hidden><div id="age"></div><div id="omen" hidden></div><button id="bPause" aria-label="一時停止"><svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><rect width="5" height="18" rx="1.5"/><rect x="11" width="5" height="18" rx="1.5"/></svg></button></div>
 <div id="call" aria-live="polite"></div><div id="say" aria-live="polite" hidden></div>
 
-<section class="ov" id="title"><div><h1>星産み</h1><p class="lead">元素の石を重ねて、星をひとつ誕生させる。<br>星の姿も、星の歌も、あなたの指しだい。</p></div>
-<div class="acts"><p class="found" id="found"></p><button class="main" id="bPlay">星を産む</button><button id="bCont" hidden></button><div class="row"><button id="bChart">星図</button><button id="bHelp">あそびかた</button></div></div></section>
+<section class="ov" id="title"><div><h1>創星譜</h1><p class="yomi">そうせいふ</p><p class="lead">元素の石を重ねて、星をひとつ誕生させる。<br>星の姿も、星の歌も、あなたの指しだい。</p></div>
+<div class="acts"><p class="found" id="found"></p><button class="main" id="bPlay">星を創る</button><button id="bCont" hidden></button><div class="row"><button id="bChart">星図</button><button id="bHelp">あそびかた</button></div></div></section>
 
 <section class="ov" id="gift" hidden><h2>星からの授かりもの</h2><p>ひとつ選んで、次の時代へ。</p><div id="boons" style="display:grid;gap:10px"></div></section>
 
-<section class="ov" id="end" hidden><span id="new" hidden>はじめて産んだ星</span><h2 id="eName"></h2><p id="eLine"></p><div id="mix"></div><div id="nums"></div><div class="row"><button class="main" id="bAgain">もう一つ産む</button><button id="bChart2">星図を見る</button></div></section>
+<section class="ov" id="end" hidden><span id="new" hidden>はじめて創った星</span><h2 id="eName"></h2><p id="eLine"></p><div id="mix"></div><div id="nums"></div><div class="row"><button class="main" id="bAgain">もう一つ創る</button><button id="bChart2">星図を見る</button></div></section>
 
 <section class="ov" id="lost" hidden><h2>星は砕けた</h2><p id="lostWhy"></p><button class="main" id="bRetry"></button><button id="bQuit2">タイトルへ</button></section>
 <section class="ov" id="pause" hidden><h2>ひと休み</h2><button class="main" id="bResume">つづける</button><button id="bSnd"></button><button id="bHelp2">あそびかた</button><button id="bQuit">タイトルへ</button></section>
@@ -94,13 +95,13 @@ p{margin:0}
 <div><dt>混沌</dt><dd>紅い棘の石は、星へ落ちてくる混沌です。同じ形の、逆さの印の石で消すか、同じ印の石で取り込みます。星に当たると光輪が一つ割れ、光輪がないときに当たると星は砕けます。</dd></div>
 <div><dt>大蝕</dt><dd>四つの時代を満たすと、大いなる混沌が来ます。逆さの印の〈真理〉をぶつければ、その光で星が誕生します。対消滅で少し押し返せ、捧げた石は光輪の光になります。</dd></div>
 <div><dt>目指すもの</dt><dd>捧げた元素の割合で、生まれる星が決まります。全部で16種。星図を埋めて、最後の〈真理の星〉を目指してください。見つけた星が増えるほど混沌は強くなり、星が砕けてやり直すと、少し穏やかになります。</dd></div>
-<div><dt>星の歌</dt><dd>捧げた元素が、その星の楽器になります。火は拍、水は分散和音、風は息、土は低音。石の反応は旋律です。産んだ星の歌は、星図でいつでも聴けます。</dd></div></dl>
+<div><dt>星の歌</dt><dd>捧げた元素が、その星の楽器になります。火は拍、水は分散和音、風は息、土は低音。石の反応は旋律です。創った星の歌は、星図でいつでも聴けます。</dd></div></dl>
 <div class="row"><button class="main" id="bTut">練習から始める</button><button id="bBack2">もどる</button></div></section>
 <script>
 /*CORE*/
 // きまり（画面に触れない。tools/hoshiumi/sim.js も同じものを読む）
 const EL=['火','水','風','土'],TN=['','雫','輝石','光核','真理'],OPP=[1,0,3,2];
-const VAL=[0,1,3,8,20],RAD=[0,19,22,25,29];
+const VAL=[0,1,3,8,20],RAD=[0,24,28,32,37]; // 石の半径（スマホの幅390のとき）。広い画面では Game.k 倍
 const AGES=[
  {n:'塵の時代',s:'ちりが集まり、星の芽になる',need:26,foe:6.5,T:17,tier:[1,0,0]},
  {n:'形の時代',s:'星がかたちを持ちはじめる',need:42,foe:4,T:15,tier:[.8,.2,0]},
@@ -133,7 +134,7 @@ const STARS=[
  {id:'na',n:'静けさの星',h:'風だけが少ない',l:'音のない空に、星がまっすぐ降る。'},
  {id:'ne',n:'たゆたう星',h:'土だけが少ない',l:'足場のない世界で、すべてが漂う。'},
  {id:'life',n:'命の星',h:'四つの元素をどれも18%以上',l:'海と大地と空と熱が、命を抱いた。'},
- {id:'truth',n:'真理の星',h:'四元素すべての真理を捧げ、〈命の星〉の割合で産む',l:'調和は、すべてを知ったあとの静けさ。'}];
+ {id:'truth',n:'真理の星',h:'四元素すべての真理を捧げ、〈命の星〉の割合で創る',l:'調和は、すべてを知ったあとの静けさ。'}];
 function starOf(p,truths){const s=p[0]+p[1]+p[2]+p[3];if(!s)return null;
  const f=p.map(v=>v/s),o=[0,1,2,3].sort((a,b)=>f[b]-f[a]),id=k=>STARS.find(x=>x.id===k);
  if(f[o[0]]>=.5)return id(['fire','water','wind','earth'][o[0]]);
@@ -147,8 +148,8 @@ class Game{
    chain:0,chainT:0,best:0,hits:0,falls:0,time:0,nid:1,spawnT:0,foeT:7,calm:2,boss:null,held:new Map(),ev:[],tut:0,bossE:Math.floor(rng()*4),seed:rng()*50,giftOf:null});
   this.save=this.pack()}
  size(w,h,top=0,bot=0){const ox=this.cx,oy=this.cy,ow=this.W,oh=this.fh;this.W=w;this.H=h;this.cx=w/2;this.fh=h-top-bot;this.cy=top+this.fh/2;
-  const m=Math.min(w,this.fh*.8);this.R=Math.min(m*.155,96);this.gr=this.R+36;this.rx0=this.gr+24;this.ry0=this.gr+30;
-  this.rx1=Math.max(this.rx0+20,Math.min(w/2-24,440));this.ry1=Math.max(this.ry0+30,this.fh/2-26);
+  const m=Math.min(w,this.fh*.8);this.k=Math.max(.92,Math.min(1.5,m/390));this.rad=RAD.map(v=>v*this.k);this.R=Math.min(m*.155,96);this.gr=this.R+36;this.rx0=this.gr+this.rad[1]*1.1;this.ry0=this.gr+this.rad[1]*1.35;
+  this.rx1=Math.max(this.rx0+20,Math.min(w/2-this.rad[1],440));this.ry1=Math.max(this.ry0+30,this.fh/2-this.rad[1]);
   if(ow)for(const s of[...this.stones,...this.foes]){s.x=this.cx+(s.x-ox)*w/ow;s.y=this.cy+(s.y-oy)*this.fh/oh}}
  hard(){return Math.max(-8,this.lvl-this.falls*2)} // 砕けるたびに、混沌は少し穏やかになる
  has(b){return this.boons.includes(b)}
@@ -180,7 +181,7 @@ class Game{
  burst(a,b){const x=(a.x+b.x)/2,y=(a.y+b.y)/2,t=a.t;this.tick();this.drop(a);
   if(b.boss){this.kill(b);this.emit('burst',{a:a.e,b:b.e,t,x,y,r:900,chain:this.chain});return this.birth(x,y)}
   b.foe?this.kill(b):this.drop(b);
-  const r=t===4?2000:[0,112,150,200][t]*(this.has('grav')?1.4:1)*Math.max(1,Math.min(1.5,this.W/390));
+  const r=t===4?2000:[0,112,150,200][t]*(this.has('grav')?1.4:1)*Math.max(1.06,this.k*1.06);
   for(const s of this.stones){const d=Math.hypot(s.x-x,s.y-y);if(d<r&&!this.isHeld(s)){s.ex=.95;s.px=x;s.py=y}}
   for(const f of[...this.foes]){const d=Math.hypot(f.x-x,f.y-y);if(f.boss){this.shove(f,t*5);continue}
    if(d<r){f.t-=t;f.push+=26;if(f.t<=0){this.kill(f);this.emit('break',{x:f.x,y:f.y,e:f.e})}else this.emit('crack',{x:f.x,y:f.y,e:f.e})}}
@@ -202,16 +203,16 @@ class Game{
    else{this.age++;const p=BOONS.filter(b=>!this.has(b.id));this.giftOf=[];while(this.giftOf.length<3)this.giftOf.push(p.splice(Math.floor(this.rng()*p.length),1)[0].id);this.mode='gift';this.held.clear();this.save=this.pack()}}}
  choose(id){this.boons.push(id);if(id==='halo'){this.maxR+=2;this.rings=Math.min(this.maxR,this.rings+2)}this.giftOf=null;this.mode='play';this.calm=2.2;this.foeT=3.5;this.save=this.pack();this.emit('begin',{})}
  birth(x,y){this.boss=null;this.mode='won';this.held.clear();for(const f of[...this.foes]){this.kill(f);this.emit('break',{x:f.x,y:f.y,e:f.e})}this.emit('birth',{x,y})}
- grab(k,x,y,r=44){let b=null,d=r;for(const s of this.stones){const q=Math.hypot(s.x-x,s.y-y);if(q<d&&!this.isHeld(s)){d=q;b=s}}
-  if(!b||this.mode!=='play')return null;b.ex=0;this.held.set(k,{s:b,x:b.x,y:b.y});return b}
+ near(x,y,r){let b=null,d=r*this.k;for(const s of this.stones){const q=Math.hypot(s.x-x,s.y-y);if(q<d&&!this.isHeld(s)){d=q;b=s}}return this.mode==='play'?b:null}
+ grab(k,x,y,r=44){const b=this.near(x,y,r);if(!b)return null;b.ex=0;this.held.set(k,{s:b,x:b.x,y:b.y});return b}
  move(k,x,y){const h=this.held.get(k);if(h){h.x=Math.max(8,Math.min(this.W-8,x));h.y=Math.max(8,Math.min(this.H-8,y))}}
  release(k){const h=this.held.get(k);if(!h)return;this.held.delete(k);const s=h.s;
   if(Math.hypot(s.x-this.cx,s.y-this.cy)<this.gr)return this.give(s);
   const v=Math.hypot(s.vx,s.vy);if(v>420){s.fly=.55;const k2=Math.min(1,900/v);s.vx*=k2;s.vy*=k2}else{s.vx=s.vy=0}}
  touch(s,held){ // 重なった相手との反応
-  if(s.cd>0)return;const k=held?.82:.95;
-  for(const f of this.foes){const r=this.react(s,f);if(r&&!(f.boss&&r!==2)&&Math.hypot(s.x-f.x,s.y-f.y)<(RAD[s.t]+(f.boss?54:RAD[f.t]))*.95){r===1?this.join(s,f):this.burst(s,f);return}}
-  for(const o of this.stones){const r=this.react(s,o);if(r&&!(held&&this.isHeld(o)&&o.id<s.id)&&Math.hypot(s.x-o.x,s.y-o.y)<(RAD[s.t]+RAD[o.t])*k){r===1?this.join(s,o):this.burst(s,o);return}}}
+  if(s.cd>0)return;const k=held?.74:.84;
+  for(const f of this.foes){const r=this.react(s,f);if(r&&!(f.boss&&r!==2)&&Math.hypot(s.x-f.x,s.y-f.y)<(this.rad[s.t]+(f.boss?54*this.k:this.rad[f.t]))*(held?.8:.9)){r===1?this.join(s,f):this.burst(s,f);return}}
+  for(const o of this.stones){const r=this.react(s,o);if(r&&!(held&&this.isHeld(o)&&o.id<s.id)&&Math.hypot(s.x-o.x,s.y-o.y)<(this.rad[s.t]+this.rad[o.t])*k){r===1?this.join(s,o):this.burst(s,o);return}}}
  step(dt){if(this.mode!=='play')return;this.t+=dt;
   if(!this.tut)this.time+=dt;if(this.chainT>0)this.chainT-=dt;if(this.calm>0)this.calm-=dt;
   // 運んでいる石
@@ -223,15 +224,15 @@ class Game{
    if(s.fly>0){s.fly-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.x=Math.max(14,Math.min(this.W-14,s.x));s.y=Math.max(14,Math.min(this.H-14,s.y));
     if(Math.hypot(s.x-this.cx,s.y-this.cy)<this.R*.9){this.give(s);if(this.mode!=='play')return;continue}this.touch(s);if(this.mode!=='play')return;continue}
    if(s.ex>0){s.ex-=dt;const dx=s.px-s.x,dy=s.py-s.y,d=Math.hypot(dx,dy)||1,v=Math.min(330,d*5);s.vx+=(dx/d*v-s.vx)*Math.min(1,dt*9);s.vy+=(dy/d*v-s.vy)*Math.min(1,dt*9);s.x+=s.vx*dt;s.y+=s.vy*dt;this.touch(s);if(this.mode!=='play')return;continue}
-   const rx=this.rx0+(this.rx1-this.rx0)*s.q,ry=this.ry0+(this.ry1-this.ry0)*s.q,dx=s.x-this.cx,dy=s.y-this.cy,n=Math.hypot(dx/rx,dy/ry)||.01,w=.13-.05*s.q;
+   const rx=Math.min(this.rx0+(this.rx1-this.rx0)*s.q,Math.max(this.rx0*.9,this.W/2-this.rad[s.t]*.9)),ry=this.ry0+(this.ry1-this.ry0)*s.q,dx=s.x-this.cx,dy=s.y-this.cy,n=Math.hypot(dx/rx,dy/ry)||.01,w=.13-.05*s.q;
    let vx=-dy*rx/ry*w-dx/n*(n-1)*1.1,vy=dx*ry/rx*w-dy/n*(n-1)*1.1;
-   for(const o of this.stones)if(o!==s&&!this.isHeld(o)){const ax=s.x-o.x,ay=s.y-o.y,l=Math.hypot(ax,ay)||1,m=(RAD[s.t]+RAD[o.t])*1.25;if(l<m){vx+=ax/l*(m-l)*2.2;vy+=ay/l*(m-l)*2.2}}
+   for(const o of this.stones)if(o!==s&&!this.isHeld(o)){const ax=s.x-o.x,ay=s.y-o.y,l=Math.hypot(ax,ay)||1,m=(this.rad[s.t]+this.rad[o.t])*1.25;if(l<m){vx+=ax/l*(m-l)*2.2;vy+=ay/l*(m-l)*2.2}}
    if(this.has('magnet'))for(const h of this.held.values())if(h.s.t<4&&h.s.t===s.t&&h.s.e===s.e){const ax=h.s.x-s.x,ay=h.s.y-s.y,l=Math.hypot(ax,ay)||1;if(l<130){vx+=ax/l*130;vy+=ay/l*130}}
    const e=Math.min(1,dt*4);s.vx+=(vx-s.vx)*e;s.vy+=(vy-s.vy)*e;s.x+=s.vx*dt;s.y+=s.vy*dt}
   // 混沌
   for(const f of[...this.foes]){f.born+=dt;const dx=this.cx-f.x,dy=this.cy-f.y,d=Math.hypot(dx,dy)||1;let v=f.v;if(f.push>0){const p=Math.min(f.push,dt*150);f.push-=p;if(d<this.fh/2+60)v-=p/dt}
    f.x+=dx/d*v*dt;f.y+=dy/d*v*dt;
-   if(d<this.R+(f.boss?44:RAD[f.t]*.5)){this.kill(f);if(f.boss)return this.fall('大いなる混沌が、星をのみこんだ。');this.hits++;this.emit('hit',{x:f.x,y:f.y,e:f.e});
+   if(d<this.R+(f.boss?44*this.k:this.rad[f.t]*.5)){this.kill(f);if(f.boss)return this.fall('大いなる混沌が、星をのみこんだ。');this.hits++;this.emit('hit',{x:f.x,y:f.y,e:f.e});
     if(this.tut)continue;if(this.rings<=0)return this.fall('光輪が尽きたところに、混沌が落ちた。');this.rings--}}
   if(this.tut)return;
   const n=this.stones.length;this.spawnT-=dt;if(this.spawnT<=0&&n<24){this.spawnT=n<9?.32:n<15?.7:1.15;const s=this.add(this.pick(),this.has('rich')&&this.rng()<.25?2:1);this.emit('spawn',{s})}
@@ -278,24 +279,31 @@ const PROGS = [ // 1曲＝[始まり, 展開, サビ, 結び]、各4和音。和
 ];
 const hz=m=>440*Math.pow(2,(m-69)/12);
 const BPM=[76,84,92,100],SEQ=[[0,0,3],[1,0,3],[1,3,0],[3,1,1]];
+const HAT=1.8,CLAP=.66;
 const MU={c:null,on:true,run:false,song:0,lv:[0,0,0,0],want:[0,0,0,0],age:0,mood:'play',st:0,next:0,bar:0,sd:.18,chord:PROGS[0].sec[0][0],lastK:-1,n:0,beatAt:0,
  init(C){if(!this.c){try{const A=window.AudioContext||window.webkitAudioContext;if(!C&&!A)return;const c=this.c=C||new A();
-   const comp=c.createDynamicsCompressor();comp.threshold.value=-15;comp.ratio.value=4;comp.connect(c.destination);this.out=c.createGain();this.out.gain.value=this.on?1.4:0;this.out.connect(comp);
+   const comp=c.createDynamicsCompressor();comp.threshold.value=-15;comp.ratio.value=4;const pre=c.createGain(),sh=c.createWaveShaper(),cv=new Float32Array(4097);pre.gain.value=.5;for(let i=0;i<4097;i++){const x=(i-2048)/1024,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.75?a:.75+.23*Math.tanh((a-.75)/.23))}sh.curve=cv;comp.connect(pre);pre.connect(sh);sh.connect(c.destination);this.out=c.createGain();this.out.gain.value=this.on?1.4:0;this.out.connect(comp);
    const L=Math.floor(c.sampleRate*2.6),ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(L/6.5))*(i<c.sampleRate*.012?0:1)}
    const rv=c.createConvolver();rv.buffer=ir;rv.connect(this.out);
    this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=9000;this.lp.Q.value=.4;this.lp.connect(this.out);
    const bus=(to,send)=>{const g=c.createGain(),s=c.createGain();g.connect(to);s.gain.value=send;g.connect(s);s.connect(rv);return g};
    this.band=bus(this.lp,.32);this.voice=bus(this.out,.5);this.fx=bus(this.out,.2);
    const dl=c.createDelay(1);dl.delayTime.value=.33;const fb=c.createGain();fb.gain.value=.34;this.echo=c.createGain();this.echo.gain.value=.4;this.echo.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(this.lp);
-   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=nb}catch(e){this.c=null;return}}
+   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=nb;this.hats=[0,1,2,3,4].map(()=>this.grain(.075,.0022,.0135,7600));this.claps=[0,1,2].map(()=>this.grain(.2,.005,.036,1100,1900))}catch(e){this.c=null;return}
+  clearInterval(this.tm);if(!C)this.tm=setInterval(()=>this.tick(),30)}
   if(this.c.state==='suspended')this.c.resume().catch(()=>{})},
  ok(){return this.c&&this.on&&(this.c.state==='running'||this.off)},
  mute(m){this.on=!m;if(this.c)this.out.gain.setTargetAtTime(m?0:1.4,this.c.currentTime,.05)},
- tone(f,t,o){const c=this.c,{type='sine',d=.6,g=.1,a=.006,to=this.band,lp=0,slide=0}=o,os=c.createOscillator(),v=c.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(slide)os.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);
+ tone(f,t,o){const c=this.c,{type='sine',d=.6,g=.1,a=.006,to=this.band,lp=0,slide=0}=o,os=c.createOscillator(),v=c.createGain();v.gain.value=0;os.type=type;os.frequency.setValueAtTime(f,t);if(slide)os.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);
   v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0001,t+Math.max(d,a+.05));
   if(lp){const q=c.createBiquadFilter();q.type='lowpass';q.frequency.value=lp;os.connect(q);q.connect(v)}else os.connect(v);v.connect(to);os.start(t);os.stop(t+Math.max(d,a+.05)+.03);return v},
- hush(t,o){const c=this.c,{d=.1,g=.05,f=6000,f1=f,q=1,a=.004,type='bandpass',to=this.band}=o,s=c.createBufferSource(),b=c.createBiquadFilter(),v=c.createGain();s.buffer=this.nb;s.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);if(f1!==f)b.frequency.exponentialRampToValueAtTime(f1,t+d);
+ hush(t,o){const c=this.c,{d=.1,g=.05,f=6000,f1=f,q=1,a=.004,type='bandpass',to=this.band}=o,s=c.createBufferSource(),b=c.createBiquadFilter(),v=c.createGain();v.gain.value=0;s.buffer=this.nb;s.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);if(f1!==f)b.frequency.exponentialRampToValueAtTime(f1,t+d);
   v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0001,t+Math.max(d,a+.03));s.connect(b);b.connect(v);v.connect(to);s.start(t,Math.random()*.6);s.stop(t+Math.max(d,a+.03)+.03)},
+ // 刻みの音の粒：雑音を高い音（と、上の限り）だけにして、なめらかに立ち上げ、大きさをそろえる
+ grain(d,a,q,hp,lp){const R=this.c.sampleRate,n=Math.floor(d*R),b=this.c.createBuffer(1,n,R),x=b.getChannelData(0),kh=Math.exp(-6.283*hp/R),kl=lp?1-Math.exp(-6.283*lp/R):1;let l1=0,l2=0,l=0,sq=0,pk=0;
+  for(let i=-400;i<n;i++){const w=Math.random()*2-1;l1+=(1-kh)*(w-l1);const h=w-l1;l2+=(1-kh)*(h-l2);let y=h-l2;l+=kl*(y-l);y=l;if(i<0)continue;const t=i/R,e=(t<a?.5-.5*Math.cos(Math.PI*t/a):Math.exp(-(t-a)/q))*Math.min(1,(n-i)/(R*.006));x[i]=y*e;sq+=x[i]*x[i];pk=Math.max(pk,Math.abs(x[i]))}
+  const g=Math.min(.09/Math.sqrt(sq/n),1/pk);for(let i=0;i<n;i++)x[i]*=g;return b},
+ tick16(set,t,g){const c=this.c,s=c.createBufferSource(),v=c.createGain();this.gi=(this.gi||0)+1;s.buffer=set[this.gi%set.length];v.gain.value=g;s.connect(v);v.connect(this.band);s.start(t)},
  // 元素ごとの声
  sing(e,f,t,g,to=this.voice){
   if(e===0){this.tone(f,t,{type:'triangle',d:.7,g,to});this.tone(f*2,t,{type:'sawtooth',d:.16,g:g*.28,lp:3200,to})}
@@ -307,16 +315,17 @@ const MU={c:null,on:true,run:false,song:0,lv:[0,0,0,0],want:[0,0,0,0],age:0,mood
  tint(){if(!this.c)return;this.lp.frequency.setTargetAtTime({play:3200+this.age*1900,dark:750,sabi:15000,rest:5200}[this.mood],this.c.currentTime,.5)},
  setMood(m,now){this.mood=m;this.bar=0;if(now&&this.c){this.st=0;this.next=this.c.currentTime+.05}this.tint()},
  bpm(){return{play:BPM[this.age],dark:100,sabi:92,rest:76}[this.mood]},
- tick(){if(!this.run||!this.ok())return;const t=this.c.currentTime;if(this.next<t-.3)this.next=t+.05;for(let i=0;i<4;i++)this.lv[i]+=(this.want[i]-this.lv[i])*.05;
-  while(this.next<t+.14){this.play16(this.next);this.next+=this.sd;this.st++}},
- play16(t){const s=this.st%16,P=PROGS[this.song].sec;this.sd=60/this.bpm()/4;
-  if(s===0){const b=this.bar++,sec=this.mood==='sabi'?2:this.mood==='dark'?3:SEQ[this.age][Math.floor(b/4)%3];this.chord=P[sec][b%4];this.n=0;if(this.echo)this.pad(t)}
+ tick(){if(!this.run||!this.ok())return;const t=this.c.currentTime,k=1-Math.exp(-3*Math.min(.3,Math.max(0,t-(this.lt||0))));this.lt=t;if(this.next<t-1)this.next=t+.05;for(let i=0;i<4;i++)this.lv[i]+=(this.want[i]-this.lv[i])*k;
+  while(this.next<t+.24){this.play16(this.next,this.next<t+.006);this.next+=this.sd;this.st++}},
+ play16(t,late){const s=this.st%16,P=PROGS[this.song].sec;this.sd=60/this.bpm()/4;
+  if(s===0){const b=this.bar++,sec=this.mood==='sabi'?2:this.mood==='dark'?3:SEQ[this.age][Math.floor(b/4)%3];this.chord=P[sec][b%4];this.n=0;this.pad(late?this.c.currentTime+.02:t)}
+  if(late)return;
   if(s%4===0)this.beatAt=t;
   const[bs,T]=this.chord,[f,w,a,e]=this.lv,B=this.sd,sb=this.mood==='sabi',dk=this.mood==='dark',bar=this.bar;let bb=bs;while(bb>47)bb-=12;while(bb<33)bb+=12;
   // 土：低音と、深い太鼓
   if(e>.04){if(s===0||(e>.35&&s===10)||(e>.65&&s===6))this.tone(hz(bb+(s===6?7:0)),t,{type:'triangle',d:B*(s?3.5:7),g:.1+.09*e,lp:420});if(s===0||(e>.3&&s===8))this.tone(92,t,{d:.34,g:.12+.16*e,slide:.45})}
   // 火：拍を刻む
-  if(f>.04){if(s%4===2||(f>.4&&s%2===0)||(f>.75))this.hush(t,{d:.05,g:(.016+.026*f)*(s%4===2?1:.5),f:7800,q:.8,type:'highpass'});if(f>.25&&s%8===4)this.hush(t,{d:.16,g:.05*f+.012,f:1700,q:.9});
+  if(f>.04){if(s%4===2||(f>.4&&s%2===0)||(f>.75))this.tick16(this.hats,t,HAT*(.016+.026*f)*(s%4===2?1:.5));if(f>.25&&s%8===4)this.tick16(this.claps,t,CLAP*(.05*f+.012));
    if(f>.5&&[3,6,11,14].includes(s))this.tone(hz(T[(s+bar)%4]-12),t,{type:'sawtooth',d:.15,g:.03*f,lp:1500})}
   // 水：流れる分散和音
   if(w>.04){const ev=w>.6?1:w>.28?2:4;if(s%ev===0){const i=(s/ev|0),ord=[0,2,4,5,3,1,4,2],m=T[ord[(i+bar*2)%8]]+(w>.45&&i%8===7?12:0),v=this.tone(hz(m),t,{d:.85,g:.026+.026*w});v.connect(this.echo);this.tone(hz(m+12),t,{d:.3,g:.008+.01*w})}}
@@ -474,7 +483,7 @@ function tutEv(k){if(T&&T.wait<=0&&TUT[T.i].ev===k){T.wait=T.i===0?.9:T.i===3?3:
 /* ---------- できごと ---------- */
 function spark(x,y,c,n,v=150,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=v*(.25+Math.random()*.9);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c,l:1,d:.8+Math.random()*1.3,r:1+Math.random()*2.2,...o})}if(parts.length>500)parts.splice(0,parts.length-500)}
 function events(){for(const e of G.ev.splice(0)){
- if(e.k==='merge'){MU.merge(e.e,e.t,e.chain);spark(e.x,e.y,HEX[e.e],8+e.t*5,90+e.t*30);waves.push({x:e.x,y:e.y,r:RAD[e.t]*2.4,l:1,c:HEX[e.e],w:2});if(e.t>=3)texts.push({x:e.x,y:e.y-34,t:TN[e.t],l:1,z:e.t===4?26:19});if(e.t===4){flash=Math.max(flash,.25);slow=.3}tutEv('merge')}
+ if(e.k==='merge'){MU.merge(e.e,e.t,e.chain);spark(e.x,e.y,HEX[e.e],8+e.t*5,90+e.t*30);waves.push({x:e.x,y:e.y,r:G.rad[e.t]*2.4,l:1,c:HEX[e.e],w:2});if(e.t>=3)texts.push({x:e.x,y:e.y-34,t:TN[e.t],l:1,z:e.t===4?26:19});if(e.t===4){flash=Math.max(flash,.25);slow=.3}tutEv('merge')}
  else if(e.k==='burst'){MU.burst(e.a,e.b,e.t,e.chain);spark(e.x,e.y,HEX[e.a],10+e.t*8,170+e.t*50);spark(e.x,e.y,HEX[e.b],10+e.t*8,170+e.t*50);waves.push({x:e.x,y:e.y,r:Math.min(e.r,Math.max(W,H)),l:1,c:'#ffffff',w:2+e.t,g:1});shake=Math.max(shake,e.t*2.2);if(e.t>2)slow=.25;if(e.t===4)flash=Math.max(flash,.6);tutEv(e.foe?'foeburst':'burst')}
  else if(e.k==='give'){MU.give(e.e,e.t);const n=10+e.t*8;for(let i=0;i<n;i++){const a=Math.random()*6.283,q=G.gr*(.7+Math.random()*.7);parts.push({x:G.cx+Math.cos(a)*q,y:G.cy+Math.sin(a)*q,vx:-Math.cos(a)*q*1.3-Math.sin(a)*70,vy:-Math.sin(a)*q*1.3+Math.cos(a)*70,c:HEX[e.e],l:1,d:1.3,r:1.2+Math.random()*2})}texts.push({x:G.cx,y:G.cy-G.gr-20,t:(G.boss?'光 +':'+')+e.v,l:1,z:20+e.t*3,c:HEX[e.e]});beat=1;tutEv('give')}
  else if(e.k==='break'){spark(e.x,e.y,'#ff4f86',16,200);spark(e.x,e.y,HEX[e.e],8,120);MU.crack()}
@@ -493,10 +502,11 @@ function born(){const st=starOf(G.pow,G.truths),m=magOf(G),old=store.stars[st.id
   const t=Math.round(G.time);$('#nums').innerHTML=`<span><b>${'一二三'[m-1]}等星</b>星の明るさ</span><span><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>誕生まで</span><span><b>${G.best}</b>最長の連鎖</span>`;open('end')},3600)}
 
 /* ---------- 指 ---------- */
-const drags=new Map();
+const drags=new Map();let mouse=null,over=null;
 const at=(e,o)=>[e.clientX,e.clientY-(o?o.l:0)];
-fxc.addEventListener('pointerdown',e=>{MU.init();if(scene!=='play'||paused||!G||G.mode!=='play')return;const s=G.grab(e.pointerId,e.clientX,e.clientY,e.pointerType==='mouse'?34:46);if(!s)return;try{fxc.setPointerCapture(e.pointerId)}catch(_){}drags.set(e.pointerId,{dx:s.x-e.clientX,dy:s.y-e.clientY,l:0,lift:e.pointerType==='touch'?26:0,x:e.clientX,y:e.clientY,at:clock});MU.grab()});
-fxc.addEventListener('pointermove',e=>{const d=drags.get(e.pointerId);if(d){d.x=e.clientX;d.y=e.clientY}});
+fxc.addEventListener('pointerdown',e=>{MU.init();if(scene!=='play'||paused||!G||G.mode!=='play')return;const s=G.grab(e.pointerId,e.clientX,e.clientY,e.pointerType==='mouse'?46:56);if(!s)return;try{fxc.setPointerCapture(e.pointerId)}catch(_){}drags.set(e.pointerId,{dx:s.x-e.clientX,dy:s.y-e.clientY,l:0,lift:e.pointerType==='touch'?26:0,x:e.clientX,y:e.clientY,at:clock});MU.grab()});
+fxc.addEventListener('pointermove',e=>{const d=drags.get(e.pointerId);if(d){d.x=e.clientX;d.y=e.clientY}mouse=e.pointerType==='mouse'?[e.clientX,e.clientY]:null});
+fxc.addEventListener('pointerleave',()=>mouse=null);
 const up=e=>{if(drags.delete(e.pointerId)&&G)G.release(e.pointerId)};fxc.addEventListener('pointerup',up);fxc.addEventListener('pointercancel',up);
 fxc.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerdown',()=>MU.init(),true);document.addEventListener('click',()=>MU.init(),true);
@@ -513,7 +523,7 @@ function update(dt){clock+=dt;const k=1-Math.exp(-dt*2.2);
   for(const[id,d]of drags){const h=G.held.get(id);if(!h){drags.delete(id);continue}const e=Math.min(1,(clock-d.at)/.14);G.move(id,d.x+d.dx*(1-e),d.y+d.dy*(1-e)-d.lift*e)}
   let r=dt*sp;while(r>0){const q=Math.min(r,1/60);G.step(q);r-=q}if(G.tut)tutTick(dt);events();if(G&&scene==='play'&&G.mode==='play')hud()}
  const cur=G,tot=cur?cur.pow.reduce((a,b)=>a+b,0):0;let ts,ta,tp,td=0,tx,ty,tr;
- if(scene==='title'||!cur){const s=titleStar.pow.reduce((a,b)=>a+b,0);ts=titleStar.pow.map(v=>v/s);ta=1;tp=PAL.title;look.sd=titleStar.seed;const wide=W>760;tr=wide?Math.min(W*.24,H*.38):Math.min(W*.5,H*.25);tx=wide?Math.min(W*.74,W/2+400):W*.64;ty=wide?H*.45:H*.54}
+ if(scene==='title'||!cur){const s=titleStar.pow.reduce((a,b)=>a+b,0);ts=titleStar.pow.map(v=>v/s);ta=1;tp=PAL.title;look.sd=titleStar.seed;const wide=W>760;tr=wide?Math.min(W*.24,H*.38):Math.min(W*.5,H*.25);tx=wide?W/2+95+tr:W*.64;ty=wide?H*.45:H*.54}
  else{ts=tot?cur.pow.map(v=>v/tot):[.25,.25,.25,.25];ta=Math.min(1,tot/TOTAL);look.sd=cur.seed;tx=cur.cx;ty=cur.cy;tr=cur.R*(.66+.34*ta);tp=PAL[cur.age];
   if(scene==='born'){tp=PAL.born;ta=1;tr=Math.min(W*.36,H*.21);tx=W/2;ty=H*.3}else if(cur.boss){tp=PAL.dark;td=1}
   if(cur.mode==='lost')tr*=.6;
@@ -531,9 +541,10 @@ function drawGL(){if(!gl||lostGL)return;const sx=calm?0:(Math.random()-.5)*shake
  gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,sky.f);gl.viewport(0,0,sky.w,sky.h);quad(PR.sky,[0,0,1,1],{c0:look.pal[0],c1:look.pal[1],c2:look.pal[2],uM:look.dk>.5?[.8,.05,.2]:m,uT:clock%2000,uAs:W/H,uE:look.a});
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,glc.width,glc.height);gl.bindTexture(gl.TEXTURE_2D,sky.x);quad(PR.pre,[0,0,1,1],{tx:0,uR:[W,H],uT:clock%2000,uSt:1-.55*look.a*(scene==='play'?.6:1)});
  gl.enable(gl.BLEND);const Q=(x,y,r)=>[(x+sx)/W*2-1,1-(y+sy)/H*2,r/W*2,r/H*2];
- const pr=cam.r*(1+beat*.022);quad(PR.pl,Q(cam.x,cam.y,pr*1.75),{uS:look.s,uA:look.a,uSd:look.sd,uT:clock%2000,uDk:look.dk,uTr:look.tr,uIc:look.ic,uPu:beat,uPx:1.3/(pr*D)});
+ const pu=scene==='born'?0:beat,pr=cam.r*(1+pu*.022); // 誕生のあとは脈打たず、静かに回るだけ
+ quad(PR.pl,Q(cam.x,cam.y,pr*1.75),{uS:look.s,uA:look.a,uSd:look.sd,uT:clock%2000,uDk:look.dk,uTr:look.tr,uIc:look.ic,uPu:pu,uPx:1.3/(pr*D)});
  if(!G||scene!=='play')return;const heldT=[...G.held.values()].map(h=>h.s);
- for(const s of[...G.foes,...G.stones]){const b=Math.min(1,s.born*3),r=(s.boss?56:RAD[Math.max(1,s.t)])*(s.foe?1:1.08)*b*(1+(s.pop>0?s.pop*.35:0))*(heldT.includes(s)?1.14:1);quad(PR.st,Q(s.x,s.y,r*1.7),{uC:COL[s.e],uK:s.t,uT:clock%2000,uH:s.rot,uCh:s.foe?1:0,uX:s.ex>0?1:heldT.includes(s)?.6:0,uB:beat,uPx:1/(r*D)})}}
+ for(const s of[...G.foes,...G.stones]){const b=Math.min(1,s.born*3),r=(s.boss?56*G.k:G.rad[Math.max(1,s.t)])*(s.foe?1.02:s.t===1?1.18:1.08)*b*(1+(s.pop>0?s.pop*.35:0))*(heldT.includes(s)?1.14:1);quad(PR.st,Q(s.x,s.y,r*1.7),{uC:COL[s.e],uK:s.t,uT:clock%2000,uH:s.rot,uCh:s.foe?1:0,uX:s.ex>0?1:heldT.includes(s)?.6:0,uB:beat,uPx:1/(r*D)})}}
 
 function glyph(e,x,y,r,a=1,w=1.7){X.globalAlpha=a;X.strokeStyle='#fff';X.lineWidth=w;X.lineJoin='round';const u=e%2===0?-1:1;X.beginPath();X.moveTo(x,y+u*r);X.lineTo(x+r*.95,y-u*r*.7);X.lineTo(x-r*.95,y-u*r*.7);X.closePath();if(e>1){X.moveTo(x-r*.62,y+u*r*.06);X.lineTo(x+r*.62,y+u*r*.06)}X.stroke();X.globalAlpha=1}
 function drawFX(){X.setTransform(D,0,0,D,0,0);X.clearRect(0,0,W,H);
@@ -550,11 +561,13 @@ function drawFX(){X.setTransform(D,0,0,D,0,0);X.clearRect(0,0,W,H);
   if(heldS.some(s=>Math.hypot(s.x-cx,s.y-cy)<g.gr)){X.beginPath();X.arc(cx,cy,g.gr-7,0,7);X.fillStyle='rgba(255,255,255,.1)';X.fill()}}
   // 混沌の道すじ
   for(const f of g.foes){const d=Math.hypot(f.x-cx,f.y-cy)||1,ux=(f.x-cx)/d,uy=(f.y-cy)/d,near=1-Math.min(1,(d-g.gr)/(g.fh*.32));X.strokeStyle='#ff5b8f';X.globalAlpha=.14+.5*Math.max(0,near)*(.6+.4*Math.sin(clock*10));X.lineWidth=1.4;X.setLineDash([3,7]);X.beginPath();X.moveTo(f.x,f.y);X.lineTo(cx+ux*g.gr,cy+uy*g.gr);X.stroke();X.setLineDash([]);
-   const r=f.boss?56:RAD[Math.max(1,f.t)],L=f.boss?150:62;const gr=X.createLinearGradient(f.x,f.y,f.x+ux*L,f.y+uy*L);gr.addColorStop(0,'rgba(255,61,120,.5)');gr.addColorStop(1,'rgba(255,61,120,0)');X.globalAlpha=1;X.globalCompositeOperation='lighter';X.fillStyle=gr;X.beginPath();X.moveTo(f.x-uy*r*.7+ux*r*.7,f.y+ux*r*.7+uy*r*.7);X.lineTo(f.x+ux*L,f.y+uy*L);X.lineTo(f.x+uy*r*.7+ux*r*.7,f.y-ux*r*.7+uy*r*.7);X.fill();X.globalCompositeOperation='source-over';
-   glyph(f.e,f.x,f.y,f.boss?22:r*.44,.95,f.boss?3:2)}
+   const r=f.boss?56*G.k:G.rad[Math.max(1,f.t)],L=f.boss?150:62;const gr=X.createLinearGradient(f.x,f.y,f.x+ux*L,f.y+uy*L);gr.addColorStop(0,'rgba(255,61,120,.5)');gr.addColorStop(1,'rgba(255,61,120,0)');X.globalAlpha=1;X.globalCompositeOperation='lighter';X.fillStyle=gr;X.beginPath();X.moveTo(f.x-uy*r*.7+ux*r*.7,f.y+ux*r*.7+uy*r*.7);X.lineTo(f.x+ux*L,f.y+uy*L);X.lineTo(f.x+uy*r*.7+ux*r*.7,f.y-ux*r*.7+uy*r*.7);X.fill();X.globalCompositeOperation='source-over';
+   glyph(f.e,f.x,f.y,f.boss?22*G.k:r*.44,.95,f.boss?3:2)}
   // 運んでいる石と響き合う相手
-  for(const h of heldS){for(const o of[...g.stones,...g.foes]){const r=g.react(h,o);if(!r||heldS.includes(o)||(o.boss&&r===1))continue;const R=(o.boss?64:RAD[o.t]+7)+Math.sin(clock*6)*1.2;X.beginPath();X.arc(o.x,o.y,R,0,7);X.strokeStyle='#fff';X.lineWidth=2;X.globalAlpha=.9;if(r===2)X.setLineDash([5,5]);X.stroke();X.setLineDash([])}X.globalAlpha=1}
-  for(const s of g.stones){const b=Math.min(1,s.born*3);glyph(s.e,s.x,s.y+(s.t===1?3:0),RAD[s.t]*(s.t===1?.36:.4)*b,.92*b)}
+  for(const h of heldS){for(const o of[...g.stones,...g.foes]){const r=g.react(h,o);if(!r||heldS.includes(o)||(o.boss&&r===1))continue;const R=(o.boss?64*G.k:G.rad[o.t]+6)+Math.sin(clock*6)*1.2;X.beginPath();X.arc(o.x,o.y,R,0,7);X.strokeStyle='#fff';X.lineWidth=2;X.globalAlpha=.9;if(r===2)X.setLineDash([5,5]);X.stroke();X.setLineDash([])}X.globalAlpha=1}
+  for(const s of g.stones){const b=Math.min(1,s.born*3);glyph(s.e,s.x,s.y+(s.t===1?G.rad[1]*.17:0),G.rad[s.t]*(s.t===1?.37:.4)*b,.92*b)}
+  // マウスを重ねた、掴める石
+  over=mouse&&!paused&&!g.held.size?g.near(mouse[0],mouse[1],46):null;if(over){X.beginPath();X.arc(over.x,over.y,g.rad[over.t]*(over.t===1?.92:1.06),0,7);X.strokeStyle='#fff';X.lineWidth=2;X.globalAlpha=.75;X.stroke();X.globalAlpha=1}const cu=g.held.size?'grabbing':over?'grab':'';if(fxc.style.cursor!==cu)fxc.style.cursor=cu;
   // 連鎖の数
   if(g.chain>=3&&g.chainT>0&&clock>callT&&g.mode==='play'){X.globalAlpha=Math.min(1,g.chainT*1.5);X.fillStyle='#fff';X.textAlign='center';X.font=`700 ${Math.min(46,26+g.chain)}px "Zen Old Mincho",serif`;X.shadowColor='#0008';X.shadowBlur=10;X.fillText(g.chain+' 連鎖',cx,Math.max(150,cy-g.fh*.33));X.shadowBlur=0;X.globalAlpha=1}}
  X.globalCompositeOperation='lighter';for(const w of waves){const e=1-w.l,r=w.r*(1-Math.pow(1-e,3));X.globalAlpha=w.l*w.l*.85;X.strokeStyle=w.c;X.lineWidth=w.w*(1+w.l*2);X.beginPath();X.arc(w.x,w.y,r,0,7);X.stroke();if(w.g){X.globalAlpha=w.l*w.l*.12;X.fillStyle=w.c;X.fill()}}
@@ -562,7 +575,7 @@ function drawFX(){X.setTransform(D,0,0,D,0,0);X.clearRect(0,0,W,H);
  X.globalCompositeOperation='source-over';for(const t of texts){X.globalAlpha=Math.min(1,t.l*1.6);X.font=`700 ${t.z}px "Zen Old Mincho",serif`;X.textAlign='center';X.fillStyle='#fff';X.shadowColor=t.c||'#000a';X.shadowBlur=12;X.fillText(t.t,t.x,t.y);X.shadowBlur=0}
  if(Math.abs(flash)>.01){X.globalAlpha=Math.min(calm?.3:1,Math.abs(flash));X.fillStyle=flash>0?'#fffaf0':'#5c0420';X.fillRect(0,0,W,H)}X.globalAlpha=1}
 // WebGL が使えないとき
-function plain(){const g=X.createLinearGradient(0,0,0,H);look.pal.forEach((c,i)=>g.addColorStop(i/2,`rgb(${c.map(v=>v*255|0)})`));X.globalCompositeOperation='destination-over';if(G&&scene==='play')for(const s of[...G.stones,...G.foes]){X.beginPath();X.arc(s.x,s.y,s.boss?56:RAD[Math.max(1,s.t)],0,7);X.fillStyle=HEX[s.e];X.fill();if(s.foe){X.lineWidth=5;X.strokeStyle='#ff3d78';X.stroke()}}X.beginPath();X.arc(cam.x,cam.y,cam.r,0,7);const o=look.s.indexOf(Math.max(...look.s));X.fillStyle=HEX[o];X.fill();X.fillStyle=g;X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over'}
+function plain(){const g=X.createLinearGradient(0,0,0,H);look.pal.forEach((c,i)=>g.addColorStop(i/2,`rgb(${c.map(v=>v*255|0)})`));X.globalCompositeOperation='destination-over';if(G&&scene==='play')for(const s of[...G.stones,...G.foes]){X.beginPath();X.arc(s.x,s.y,s.boss?56*G.k:G.rad[Math.max(1,s.t)],0,7);X.fillStyle=HEX[s.e];X.fill();if(s.foe){X.lineWidth=5;X.strokeStyle='#ff3d78';X.stroke()}}X.beginPath();X.arc(cam.x,cam.y,cam.r,0,7);const o=look.s.indexOf(Math.max(...look.s));X.fillStyle=HEX[o];X.fill();X.fillStyle=g;X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over'}
 let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(dt>0&&dt<.05){ft=ft*.97+dt*30;if(++fn>150&&ft>25&&Math.min(cap,devicePixelRatio||1)>1){cap=Math.max(1,Math.min(cap,devicePixelRatio||1)-.4);fn=0;ft=16;fit()}}if(!window.__hold){update(dt);if($('#chart').hidden&&$('#help').hidden)drawGL();drawFX();if(!gl)plain()}requestAnimationFrame(frame)}
 
 /* ---------- 星図 ---------- */
@@ -572,9 +585,9 @@ function thumb(st,size){const c=document.createElement('canvas');c.width=c.heigh
  const im=x.createImageData(size,size);for(let y=0;y<size;y++)for(let i=0;i<size;i++){const a=((size-1-y)*size+i)*4,b=(y*size+i)*4,al=Math.max(d[a+3],d[a],d[a+1],d[a+2]);for(let k=0;k<3;k++)im.data[b+k]=al?Math.min(255,d[a+k]*255/al):0;im.data[b+3]=al}x.putImageData(im,0,0);return c}
 function chart(from){back=from;open('chart');sel=null;const n=Object.keys(store.stars).length;$('#cSum').textContent=n===16?'16の星がすべて揃い、銀河が灯りました。':`見つけた星 ${n} / 16。星に触れると、その星の歌が流れます。`;const g=$('#grid');g.innerHTML='';
  for(const s of STARS){const o=store.stars[s.id],b=document.createElement('button');b.dataset.s=s.id;b.setAttribute('aria-pressed','false');if(o)b.append(thumb(o,184));else{const u=document.createElement('div');u.className='un';b.append(u)}const t=document.createElement('span');t.textContent=o?s.n:s.id==='truth'?'最後の星':'未発見';b.append(t);b.setAttribute('aria-label',o?s.n:'未発見の星：'+s.h);g.append(b)}
- $('#info').innerHTML='<p>暗い星に触れると、産み方の手がかりが見られます。</p>'}
+ $('#info').innerHTML='<p>暗い星に触れると、創り方の手がかりが見られます。</p>'}
 $('#grid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;for(const x of $('#grid').children)x.setAttribute('aria-pressed',x===b);const s=STARS.find(s=>s.id===b.dataset.s),o=store.stars[s.id];
- $('#info').innerHTML=o?`<b>${s.n}</b><p>${s.l}</p><p>${'一二三'[o.mag-1]}等星・${o.n}回誕生・最長${o.best}連鎖・調べ「${PROGS[(o.song||0)%6].name}」</p>`:`<b>${s.id==='truth'?'最後の星':'未発見の星'}</b><p>産み方：${s.h}</p>`;
+ $('#info').innerHTML=o?`<b>${s.n}</b><p>${s.l}</p><p>${'一二三'[o.mag-1]}等星・${o.n}回誕生・最長${o.best}連鎖・調べ「${PROGS[(o.song||0)%6].name}」</p>`:`<b>${s.id==='truth'?'最後の星':'未発見の星'}</b><p>創り方：${s.h}</p>`;
  if(o){MU.init();MU.want=o.pow.map(v=>Math.min(1,v/80));MU.lv=MU.want.slice();MU.start(o.song||0,2,'sabi')}else MU.tap()};
 
 /* ---------- ボタン ---------- */
