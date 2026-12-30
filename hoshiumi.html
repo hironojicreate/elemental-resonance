@@ -45,6 +45,7 @@ p{margin:0}
 @keyframes call{0%{opacity:0;letter-spacing:.3em}18%,72%{opacity:1;letter-spacing:.06em}100%{opacity:0;letter-spacing:.06em}}
 /* 重なる画面 */
 .ov{position:fixed;inset:0;overflow:auto;padding:calc(var(--st) + 20px) max(20px,calc(50vw - 270px)) calc(var(--sb) + 22px);display:flex;flex-direction:column}
+.ov>*{flex-shrink:0}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
 #title{justify-content:space-between}
 #title h1{font-size:clamp(60px,19vw,104px);letter-spacing:.04em;margin-top:2vh}
@@ -63,6 +64,16 @@ p{margin:0}
 #graces{display:grid;gap:6px;margin-top:6px}#graces span{display:flex;align-items:flex-start;gap:8px;line-height:1.5}#graces svg{width:22px;height:22px;flex:none}
 #chap{border:1px solid #ffe9a8;border-radius:16px;padding:10px 16px;background:linear-gradient(100deg,rgba(255,214,120,.2),rgba(110,80,220,.28))}
 #new{align-self:flex-start;background:var(--ink);color:#0d2f3c;font-weight:700;font-size:14px;padding:3px 14px;border-radius:99px}
+/* 星を掴んで見回す円。文字は通り抜け、ボタンは上に残す */
+.orbit{position:fixed;border-radius:50%;cursor:grab;touch-action:none}.orbit.on{cursor:grabbing}
+.orbit~*{position:relative;pointer-events:none}.orbit~* button{pointer-events:auto}
+#view{justify-content:space-between}
+#view .vtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#view h2{font-size:clamp(32px,9vw,46px);text-shadow:0 2px 20px #000a}#vLine{text-shadow:0 1px 10px #000c}
+#bView{width:48px;padding:0;flex:none;display:grid;place-items:center}
+#view .vfoot{display:grid;gap:7px;text-align:center;font-size:13px;line-height:1.5;color:var(--dim);text-shadow:0 1px 8px #000c}
+#vMix .bar{display:flex;gap:2px;height:3px;border-radius:3px;overflow:hidden;opacity:.75;max-width:300px;margin:0 auto 5px}
+#vMix .bar i{display:block}#vMix .num{display:flex;justify-content:center;gap:14px;font-variant-numeric:tabular-nums}
 #mix{display:flex;height:30px;border-radius:9px;overflow:hidden;font-size:14px;line-height:30px;color:#062028;font-weight:700;text-align:center}
 #mix i{font-style:normal;white-space:nowrap;overflow:hidden}
 #nums{display:flex;gap:22px;font-size:14px;color:var(--dim)}#nums b{display:block;font-size:20px;color:var(--ink);line-height:1.3;font-variant-numeric:tabular-nums}
@@ -83,17 +94,20 @@ p{margin:0}
 <div id="hud" hidden><div id="age"></div><div id="omen" hidden></div><button id="bPause" aria-label="一時停止"><svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><rect width="5" height="18" rx="1.5"/><rect x="11" width="5" height="18" rx="1.5"/></svg></button></div>
 <div id="call" aria-live="polite"></div><div id="bless" aria-live="polite"></div><div id="say" aria-live="polite" hidden></div>
 
-<section class="ov" id="title"><div><h1>創星譜</h1><p class="yomi">そうせいふ</p><p class="lead">元素の石を重ねて、星をひとつ誕生させる。<br>星の姿も、星の歌も、あなたの指しだい。</p></div>
+<section class="ov" id="title"><div class="orbit"></div><div><h1>創星譜</h1><p class="yomi">そうせいふ</p><p class="lead">元素の石を重ねて、星をひとつ誕生させる。<br>星の姿も、星の歌も、あなたの指しだい。</p></div>
 <div class="acts"><p class="found" id="found"></p><button class="main" id="bPlay">星を創る</button><button id="bCont" hidden></button><div class="row"><button id="bChart">星図</button><button id="bHelp">あそびかた</button></div></div></section>
 
 <section class="ov" id="gift" hidden><h2>星からの授かりもの</h2><p>ひとつ選んで、次の時代へ。</p><div id="boons" style="display:grid;gap:10px"></div></section>
 
-<section class="ov" id="end" hidden><span id="new" hidden>はじめて創った星</span><h2 id="eName"></h2><p id="eLine"></p><p id="chap" hidden><b>第二章〈光と闇〉が開きました。</b><br>次の星から、新しい石が加わります。</p><div id="mix"></div><div id="nums"></div><div class="row"><button class="main" id="bAgain">もう一つ創る</button><button id="bChart2">星図を見る</button></div></section>
+<section class="ov" id="end" hidden><div class="orbit"></div><span id="new" hidden>はじめて創った星</span><h2 id="eName"></h2><p id="eLine"></p><p id="chap" hidden><b>第二章〈光と闇〉が開きました。</b><br>次の星から、新しい石が加わります。</p><div id="mix"></div><div id="nums"></div><div class="row"><button class="main" id="bAgain">もう一つ創る</button><button id="bChart2">星図を見る</button></div></section>
 
 <section class="ov" id="lost" hidden><h2>星は砕けた</h2><p id="lostWhy"></p><button class="main" id="bRetry"></button><button id="bQuit2">タイトルへ</button></section>
 <section class="ov" id="pause" hidden><h2>ひと休み</h2><button class="main" id="bResume">つづける</button><button id="bSnd"></button><button id="bHelp2">あそびかた</button><button id="bQuit">タイトルへ</button></section>
 
 <section class="ov sheet" id="chart" hidden><h2>星図</h2><p id="cSum"></p><div id="grid"></div><div id="info"></div><button id="bBack">もどる</button></section>
+
+<section class="ov" id="view" hidden><div class="orbit"></div><div class="vtop"><div><h2 id="vName"></h2><p id="vLine"></p></div><button id="bView" aria-label="星図へ戻る"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></div>
+<div class="vfoot"><p id="vHint">星をドラッグすると、見る方向が変わります。</p><p id="vNote"></p><div id="vMix"></div></div></section>
 
 <section class="ov sheet" id="help" hidden><h2>あそびかた</h2><p>石を指で動かして、ほかの石に重ねる。操作はそれだけです。</p>
 <dl><div><dt>合成して、育てる</dt><dd>同じ元素・同じ形の石を重ねると、一段育ちます。雫、輝石、光核、真理の順です。指を離さずに、次の石へ続けて重ねられます。</dd></div>
@@ -410,7 +424,7 @@ const $=s=>document.querySelector(s),glc=$('#gl'),fxc=$('#fx'),X=fxc.getContext(
 const HEX=['#ff6a45','#4d9cff','#3fe0a6','#ffbe45'],COL=[[1,.3,.13],[.16,.46,1],[.12,.86,.58],[1,.64,.12]];
 // 印：火△・水▽・風△に線・土▽に線。上下逆さどうしが対消滅する
 const sign=(e,c='currentColor')=>{const u=e%2===0;return`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="${u?'M12 4 21 19.5H3Z':'M12 20 21 4.5H3Z'}"/>${e>1?`<path d="M${u?'6 14.4H18':'6 9.6H18'}"/>`:''}</svg>`};
-let store={stars:{},run:null,tut:0,snd:1,song:0,tutLd:0,early:0,met:[0,0,0,0]};try{Object.assign(store,JSON.parse(localStorage.getItem('hoshiumi.v1')||'{}'))}catch(e){}
+let store={stars:{},run:null,tut:0,snd:1,song:0,tutLd:0,early:0,turned:0,met:[0,0,0,0]};try{Object.assign(store,JSON.parse(localStorage.getItem('hoshiumi.v1')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('hoshiumi.v1',JSON.stringify(store))}catch(e){}};
 MU.on=!!store.snd;
 
@@ -429,16 +443,16 @@ const F_PRE=`precision highp float;varying vec2 v;uniform sampler2D tx;uniform v
 float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 void main(){vec3 c=texture2D(tx,v*.5+.5).rgb;vec2 q=v*uR*.5;for(int k=0;k<2;k++){float s=k==0?46.:92.;vec2 g=q/s+float(k)*7.3,i=floor(g),f=fract(g)-.5;float r=h(i+3.1);vec2 o=(vec2(h(i+1.7),h(i+9.2))-.5)*.7;float d=length(f-o)*s;float tw=.6+.4*sin(uT*(.6+r)+r*40.);c+=step(.45,r)*uSt*tw*(smoothstep(1.5+r*.6,0.,d)*.95+.05*smoothstep(8.,0.,d))*vec3(.92,.97,1.);}
 c+=(h(gl_FragCoord.xy)-.5)*.012;gl_FragColor=vec4(c,1.);}`;
-const F_PL=NOISE+`varying vec2 v;uniform vec4 uS;uniform float uA,uSd,uT,uDk,uPu,uPx,uTr,uIc;
+const F_PL=NOISE+`varying vec2 v;uniform vec4 uS;uniform float uA,uSd,uT,uDk,uPu,uPx,uTr,uIc,uRo;uniform mat3 uV;
 mat3 ry(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
 void main(){vec2 p=v*1.75;float f=uS.x,w=uS.y,a=uS.z,e=uS.w;float young=1.-smoothstep(.0,.3,uA);
 float ang=atan(p.y,p.x);float lump=young*.2;float r=length(p);vec3 L=normalize(vec3(-.55,.62,.62));
 float R=1.-lump*fb3(vec3(cos(ang)*1.6,sin(ang)*1.6,uSd+uT*.05));vec2 q=p/R;float rr=length(q);
 vec3 air=vec3(1.,.42,.2)*f+vec3(.25,.6,1.)*w+vec3(.45,1.,.85)*a+vec3(1.,.8,.5)*e;air=mix(vec3(.5,.6,.68),air,.25+.6*uA)+.08;air=mix(air,vec3(1.,.1,.25),uDk*.6);
-float sun=clamp(dot(normalize(vec3(p,.35)),L)*.6+.55,0.,1.);
+float sun=clamp(dot(uV*normalize(vec3(p,.35)),L)*.6+.55,0.,1.);
 float gl=exp(-max(rr-1.,0.)*(7.-2.*a))*(.24+.5*uA)*(sun*.9+.12)*(1.+uPu*.35);
 vec4 o=vec4(air*gl,0.)*smoothstep(1.75,1.35,r);
-if(rr<1.02){float z=sqrt(max(0.,1.-rr*rr));vec3 n=vec3(q,z);float ti=.32;vec3 m=vec3(n.x*cos(ti)-n.y*sin(ti),n.x*sin(ti)+n.y*cos(ti),n.z);m=ry(uT*.09+uSd)*m;
+if(rr<1.02){float z=sqrt(max(0.,1.-rr*rr));vec3 n=uV*vec3(q,z);float ti=.32;vec3 m=vec3(n.x*cos(ti)-n.y*sin(ti),n.x*sin(ti)+n.y*cos(ti),n.z);m=ry(uRo+uSd)*m;
 vec3 s=m*1.75+uSd;float wp=fb3(s*1.2);float h=fbm(s+wp*.9);float rg=1.-abs(2.*fbm(s*2.1+4.)-1.);h=mix(h,h*.72+rg*.34,.25+.6*e);
 float sea=mix(.22,.7,smoothstep(.0,.52,w))*step(.02,w);sea*=.55+.45*smoothstep(.1,.6,uA);
 float land=smoothstep(sea-.006,sea+.012,h);float hi=clamp((h-max(sea,.36))*3.,0.,1.);
@@ -457,10 +471,10 @@ dayc=mix(dayc,vec3(.98,.98,1.)*(.06+1.12*lit),ca*.88);
 float bz=smoothstep(.2,.4,min(f,a))*smoothstep(.3,.9,uA);float bt=step(.93,h1(vec3(floor(uT*3.),1.,uSd)));dayc+=vec3(.75,.85,1.)*bz*pow(clamp(1.-abs(2.*fb3(m*3.+floor(uT*3.))-1.)*2.2,0.,1.),9.)*(.35+bt*2.);
 float nt=smoothstep(.05,-.25,df);dayc+=vec3(1.,.75,.4)*nt*life*smoothstep(.74,.8,ns(m*44.))*smoothstep(.45,.6,ns(m*7.))*land*1.1;
 float fr=pow(1.-z,2.6);dayc+=air*fr*(.18+1.*lit)*(.35+.75*uA);
-vec3 H=normalize(L+vec3(0.,0.,1.));dayc+=vec3(1.,.95,.88)*pow(max(dot(n,H),0.),60.)*(1.-land)*(1.-ca)*(1.-gas)*smoothstep(.2,.6,uA)*.9;
+vec3 H=normalize(L+uV*vec3(0.,0.,1.));dayc+=vec3(1.,.95,.88)*pow(max(dot(n,H),0.),60.)*(1.-land)*(1.-ca)*(1.-gas)*smoothstep(.2,.6,uA)*.9;
 dayc=mix(dayc,dayc*vec3(1.,.45,.5),uDk*.55);dayc=dayc/(1.+max(dayc-1.,0.)*.6);
 float al=1.-smoothstep(1.-uPx,1.+uPx,rr);o=mix(o,vec4(dayc,1.),al);}
-if(uTr>.01){vec2 k=mat2(.94,.34,-.34,.94)*p;vec2 g=vec2(k.x,k.y*3.6);float d=length(g);float band=smoothstep(1.2,1.24,d)*smoothstep(1.64,1.58,d)*(.45+.55*ns(vec3(d*34.,1.,2.)));float fnt=max(step(k.y,0.),step(1.,rr));float an=atan(g.y,g.x)/6.283+.5+uT*.01;vec3 rc=.62+.38*cos(6.283*(an+vec3(0.,.33,.67)));float b=band*fnt*uTr*.85;o=mix(o,vec4(mix(rc,vec3(1.),.35),1.),b);}
+if(uTr>.01){vec3 N=vec3(.3266,.903,.2778)*uV;float nz=abs(N.z)<.03?(N.z<0.?-.03:.03):N.z;float z=-dot(p,N.xy)/nz,d=length(vec3(p,z));vec3 w3=uV*vec3(p,z);float band=smoothstep(1.2,1.24,d)*smoothstep(1.64,1.58,d)*(.45+.55*ns(vec3(d*34.,1.,2.)));float fnt=max(step(0.,z),step(1.,rr));float an=atan(w3.z,w3.x)/6.283+.5+uT*.01;vec3 rc=.62+.38*cos(6.283*(an+vec3(0.,.33,.67)));float b=band*fnt*uTr*.85;o=mix(o,vec4(mix(rc,vec3(1.),.35),1.),b);}
 gl_FragColor=o;}`;
 const F_ST=NOISE+`varying vec2 v;uniform vec3 uC;uniform float uK,uT,uH,uCh,uX,uB,uPx;
 float bx(vec3 p){return max(p.x,max(p.y,p.z));}
@@ -496,14 +510,14 @@ let gl=glc.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer
 function build(){const mk=(fs)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=[gl.getUniformLocation(p,a.name),a.type]}return{p,u}};
  PR={sky:mk(F_SKY),pre:mk(F_PRE),pl:mk(F_PL),st:mk(F_ST)};gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);sky=null}
 function rt(w,h){const x=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0);return{x,f,w,h}}
-function quad(P,q,u){gl.useProgram(P.p);u.uQ=q;for(const k in u){const l=P.u[k];if(!l)continue;const x=u[k];if(l[1]===gl.FLOAT)gl.uniform1f(l[0],x);else if(l[1]===gl.FLOAT_VEC2)gl.uniform2fv(l[0],x);else if(l[1]===gl.FLOAT_VEC3)gl.uniform3fv(l[0],x);else if(l[1]===gl.FLOAT_VEC4)gl.uniform4fv(l[0],x);else gl.uniform1i(l[0],x)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function quad(P,q,u){gl.useProgram(P.p);u.uQ=q;for(const k in u){const l=P.u[k];if(!l)continue;const x=u[k];if(l[1]===gl.FLOAT)gl.uniform1f(l[0],x);else if(l[1]===gl.FLOAT_VEC2)gl.uniform2fv(l[0],x);else if(l[1]===gl.FLOAT_VEC3)gl.uniform3fv(l[0],x);else if(l[1]===gl.FLOAT_VEC4)gl.uniform4fv(l[0],x);else if(l[1]===gl.FLOAT_MAT3)gl.uniformMatrix3fv(l[0],false,x);else gl.uniform1i(l[0],x)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 if(gl){try{build()}catch(e){console.error(e);gl=null}}
 glc.addEventListener('webglcontextlost',e=>{e.preventDefault();lostGL=true});glc.addEventListener('webglcontextrestored',()=>{lostGL=false;build()});let lostGL=false;
 
 let W=0,H=0,D=1,G=null,scene='title',clock=0,paused=false,flash=0,shake=0,beat=0,slow=0;
 const cam={x:0,y:0,r:0},look={tr:0,ic:0,s:[.25,.3,.22,.23],a:1,sd:3.7,dk:0,pal:null},parts=[],texts=[],waves=[],trails=new Map();
 const px=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-const PAL={0:['#06121a','#0d2833','#1f4450'],1:['#0a1c30','#234058','#5d5670'],2:['#12304f','#4c5c84','#b9788a'],3:['#1d4676','#7389ac','#e39d86'],dark:['#0c0509','#350717','#7c1230'],born:['#3f86c4','#e6b4c4','#ffdfae'],title:['#0b2740','#46648c','#e08f83']};
+const PAL={0:['#06121a','#0d2833','#1f4450'],1:['#0a1c30','#234058','#5d5670'],2:['#12304f','#4c5c84','#b9788a'],3:['#1d4676','#7389ac','#e39d86'],dark:['#0c0509','#350717','#7c1230'],born:['#3f86c4','#e6b4c4','#ffdfae'],title:['#0b2740','#46648c','#e08f83'],view:['#050d18','#0d2136','#2a4159']};
 for(const k in PAL)PAL[k]=PAL[k].map(px);
 look.pal=PAL.title.map(a=>[...a]);
 const MISTS=[[.95,.36,.2],[.2,.5,.95],[.2,.85,.65],[.95,.72,.3]];
@@ -514,6 +528,7 @@ addEventListener('resize',fit);
 
 /* ---------- 進行 ---------- */
 const CH2=4,found=()=>Object.keys(store.stars).length,ldOn=()=>found()>=CH2||!!store.early; // 星を4つ見つけると、第二章〈光と闇〉が開く
+let viewing=null,snap=false; // viewing＝星図から拡大して眺めている星。snap＝次の更新で、色と位置をすぐに合わせる
 let titleStar={pow:[52,60,46,50],seed:3.7};
 function lastStar(){const l=Object.values(store.stars).sort((a,b)=>b.at-a.at)[0];if(l)titleStar=l}
 const shut=()=>document.querySelectorAll('.ov').forEach(o=>o.hidden=true);
@@ -521,8 +536,8 @@ const open=id=>{shut();if(id)$('#'+id).hidden=false};
 function say(t){const s=$('#say');if(!t){s.hidden=true;return}s.hidden=false;s.innerHTML=t.split(/(?<=[。、])/).map(x=>`<span>${x}</span>`).join('')}
 let callN=0,callT=0;function call(a,b){const c=$('#call');c.innerHTML=`<div class="big"></div><p></p>`;c.firstChild.textContent=a;c.lastChild.innerHTML=(b||'').split(/(?<=[。、])/).map(x=>`<span>${x}</span>`).join('');callT=clock+2.6;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');const n=++callN;setTimeout(()=>{if(n===callN)c.classList.remove('on')},3300)}
 function clearFx(){parts.length=texts.length=waves.length=0;trails.clear();drags.clear()}
-function title(){scene='title';G=null;paused=false;clearFx();$('#hud').hidden=true;say('');open('title');lastStar();const n=found();$('#found').textContent=n?`見つけた星 ${n} / 16`+(n<CH2?`。あと${CH2-n}つで第二章`:'。第二章 光と闇'):'';$('#bCont').hidden=!store.run;if(store.run)$('#bCont').textContent=`つづきから（${store.run.eclipse?'大蝕':AGES[store.run.age].n}）`;MU.want=titleStar.pow.map(v=>Math.min(1,v/90));MU.start(titleStar.song||0,2,'rest')}
-function newGame(run){clearFx();G=new Game(W,H,sT,sB,Math.random,Math.min(15,found()),ldOn());if(run)G.load(run);else{G.song=store.song;store.song=(store.song+1)%6}
+function title(){scene='title';G=null;viewing=null;face();paused=false;clearFx();$('#hud').hidden=true;say('');open('title');lastStar();const n=found();$('#found').textContent=n?`見つけた星 ${n} / 16`+(n<CH2?`。あと${CH2-n}つで第二章`:'。第二章 光と闇'):'';$('#bCont').hidden=!store.run;if(store.run)$('#bCont').textContent=`つづきから（${store.run.eclipse?'大蝕':AGES[store.run.age].n}）`;MU.want=titleStar.pow.map(v=>Math.min(1,v/90));MU.start(titleStar.song||0,2,'rest')}
+function newGame(run){clearFx();face();G=new Game(W,H,sT,sB,Math.random,Math.min(15,found()),ldOn());if(run)G.load(run);else{G.song=store.song;store.song=(store.song+1)%6}
  if(run)G.song=run.song||0;scene='play';paused=false;open('');$('#hud').hidden=false;say('');hudKey='';store.run=null;saveRun();settle();MU.start(G.song,G.age,G.boss?'dark':'play');
  if(G.mode==='gift')gift();else if(!G.boss)call(AGES[G.age].n,AGES[G.age].s)}
 function settle(){const t=G.pow.reduce((a,b)=>a+b,0);look.a=t/TOTAL;look.tr=look.ic=0;cam.x=G.cx;cam.y=G.cy;cam.r=G.R*(.2+.34*look.a);flash=.7}
@@ -547,7 +562,7 @@ ld:{n:'第二章 光と闇',seen:'tutLd',age:2,steps:[
  {say:'風と土の光核からは、闇が生まれます。重ねてください。',put:g=>{g.add(2,3,.7,2.1);g.add(3,3,.7,1)},need:g=>has(g,2,3)&&has(g,3,3),ev:'orb',ok:['闇が生まれました。',1.8]},
  {say:'闇を運び、火の真理の上で離してください。',keep:s=>s.orb===1,put:g=>{if(!orbs(g,1))orbAt(g,1,.7,-1.6);if(!has(g,0,4))g.add(0,4,.7,.6)},need:g=>orbs(g,1)&&has(g,0,4),ev:'use',ok:['闇は、石を反対の元素に変えます。火の真理が、水の真理になりました。',3.6]},
  {say:'混沌にも使えます。光を、紅い棘の石の上で離してください。',put:g=>{orbAt(g,0,.6,.7);const f=g.addFoe(3,2);f.x=g.cx-20;f.y=g.cy-g.fh/2+16;f.v=13},need:g=>orbs(g,0)&&g.foes.length,ev:'use',ok:['混沌が、自分の石になりました。闇なら、混沌の元素が反対に変わります。',4.2]}]}};
-function tutorial(id){clearFx();const S=TUTS[id];G=new Game(W,H,sT,sB,Math.random,0,id==='ld');G.tut=1;G.song=id==='ld'?1:0;scene='play';paused=false;open('');$('#hud').hidden=false;hudKey='';T={id,S,i:0,wait:0};settle();MU.start(G.song,S.age);if(id==='ld'){MU.want=[.3,.5,.3,.4];call('光と闇','新しい石が、この空に加わります');store.tutLd=1;keep()}S.steps[0].put(G);say(S.steps[0].say)}
+function tutorial(id){clearFx();face();const S=TUTS[id];G=new Game(W,H,sT,sB,Math.random,0,id==='ld');G.tut=1;G.song=id==='ld'?1:0;scene='play';paused=false;open('');$('#hud').hidden=false;hudKey='';T={id,S,i:0,wait:0};settle();MU.start(G.song,S.age);if(id==='ld'){MU.want=[.3,.5,.3,.4];call('光と闇','新しい石が、この空に加わります');store.tutLd=1;keep()}S.steps[0].put(G);say(S.steps[0].say)}
 function go(){if(!store.tut)tutorial('base');else if(ldOn()&&!store.tutLd)tutorial('ld');else newGame()}
 function tutTick(dt){if(!T)return;const L=T.S.steps;if(T.wait>0){T.wait-=dt;if(T.wait>0)return;if(++T.i>=L.length){store[T.S.seen]=1;T=null;keep();go();return}
   const s=L[T.i];G.stones=G.stones.filter(x=>s.keep&&s.keep(x));G.foes.length=0;if(!s.need(G))s.put(G);say(s.say);return}
@@ -576,8 +591,8 @@ function events(){for(const e of G.ev.splice(0)){
  else if(e.k==='fall'){MU.fall();shake=24;flash=-1;spark(G.cx,G.cy,'#ff3d78',90,300);saveRun();const g=G;setTimeout(()=>{if(G!==g)return;$('#lostWhy').textContent=e.why;$('#bRetry').textContent=(G.save.eclipse?'大蝕':AGES[G.save.age].n)+'からやり直す';open('lost')},1500);MU.stop()}
  else if(e.k==='birth'){flash=1.6;shake=16;MU.swell();MU.want=G.pow.map(v=>Math.min(1,v/90));MU.setMood('sabi',true);for(let i=0;i<4;i++)spark(e.x,e.y,HEX[i],40,420);born()}}}
 function born(){const st=starOf(G.pow,G.truths),m=magOf(G),old=store.stars[st.id],g=G,ch=!old&&found()===CH2-1;store.stars[st.id]={tr:st.id==='truth'?1:0,mag:Math.min(m,old?old.mag:3),pow:G.pow.slice(),seed:G.seed,song:G.song,at:Date.now(),n:(old?old.n:0)+1,best:Math.max(G.best,old?old.best||0:0)};store.run=null;keep();
- $('#hud').hidden=true;say('');setTimeout(()=>{if(G!==g)return;scene='born'},700);
- setTimeout(()=>{if(G!==g)return;$('#new').hidden=!!old;$('#chap').hidden=!ch;$('#eName').textContent=st.n;$('#eLine').textContent=st.l;const s=G.pow.reduce((a,b)=>a+b,0);$('#mix').innerHTML=G.pow.map((v,i)=>v?`<i style="width:${v/s*100}%;background:${HEX[i]}">${v/s>.09?EL[i]+' '+Math.round(v/s*100)+'%':''}</i>`:'').join('');
+ $('#hud').hidden=true;say('');setTimeout(()=>{if(G!==g)return;scene='born';face()},700);
+ setTimeout(()=>{if(G!==g)return;$('#new').hidden=!!old;$('#chap').hidden=!ch;$('#eName').textContent=st.n;$('#eLine').textContent=st.l;const s=G.pow.reduce((a,b)=>a+b,0);$('#mix').innerHTML=G.pow.map((v,i)=>v?`<i style="width:${v/s*100}%;background:${HEX[i]}">${v/s>.09?EL[i]+' '+pct(G.pow)[i]+'%':''}</i>`:'').join('');
   const t=Math.round(G.time);$('#nums').innerHTML=`<span><b>${'一二三'[m-1]}等星</b>星の明るさ</span><span><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>誕生まで</span><span><b>${G.best}</b>最長の連鎖</span>`;open('end')},3600)}
 
 /* ---------- 指 ---------- */
@@ -590,6 +605,20 @@ const up=e=>{if(drags.delete(e.pointerId)&&G)G.release(e.pointerId)};fxc.addEven
 fxc.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerdown',()=>MU.init(),true);document.addEventListener('click',()=>MU.init(),true);
 
+/* ---------- 見る方向 ---------- */
+// 星をドラッグすると、星のまわりを見る人が回る（a＝横、b＝縦）。自転 spin は止めない
+const eye={a:0,b:0,va:0,vb:0,drag:null};let spin=0;
+const eyeM=()=>{const c=Math.cos(eye.a),s=Math.sin(eye.a),p=Math.cos(eye.b),q=Math.sin(eye.b);return[c,0,-s,s*q,p,c*q,s*p,-q,c*p]};
+function face(){eye.a=eye.b=eye.va=eye.vb=0;eye.drag=null}
+function look3(da,db){eye.a+=da;eye.b=Math.max(-1.45,Math.min(1.45,eye.b+db))}
+for(const o of document.querySelectorAll('.orbit')){
+ o.addEventListener('pointerdown',e=>{if(eye.drag||e.button>0)return;try{o.setPointerCapture(e.pointerId)}catch(_){}eye.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};eye.va=eye.vb=0;o.classList.add('on');e.preventDefault()});
+ o.addEventListener('pointermove',e=>{const d=eye.drag;if(!d||d.id!==e.pointerId)return;const da=-(e.clientX-d.x)/cam.r,db=-(e.clientY-d.y)/cam.r,dt=Math.max(.004,(e.timeStamp-d.t)/1000);look3(da,db);eye.va=lerp(eye.va,da/dt,.4);eye.vb=lerp(eye.vb,db/dt,.4);d.x=e.clientX;d.y=e.clientY;d.t=e.timeStamp;if(viewing&&!store.turned){store.turned=1;keep();$('#vHint').hidden=true}});
+ const end=e=>{const d=eye.drag;if(!d||d.id!==e.pointerId)return;if(e.timeStamp-d.t>90)eye.va=eye.vb=0;eye.va=Math.max(-5,Math.min(5,eye.va));eye.vb=Math.max(-5,Math.min(5,eye.vb));eye.drag=null;o.classList.remove('on')};
+ o.addEventListener('pointerup',end);o.addEventListener('pointercancel',end)}
+// 掴める範囲を、星の円に合わせる
+function orbitAt(){for(const o of document.querySelectorAll('.ov:not([hidden])>.orbit')){const r=cam.r*1.06,k=[cam.x-r,cam.y-r,r*2].map(Math.round).join();if(o.dataset.k===k)continue;o.dataset.k=k;const v=k.split(',');o.style.left=v[0]+'px';o.style.top=v[1]+'px';o.style.width=o.style.height=v[2]+'px'}}
+
 /* ---------- 上の表示 ---------- */
 let hudKey='';
 function hud(){const st=starOf(G.pow,G.truths),b=G.boss||(G.age===3?{e:G.bossE}:null),k=[G.age,st&&st.n,!!G.boss,!!b,G.tut].join();if(k===hudKey)return;hudKey=k;
@@ -599,19 +628,21 @@ function blessHud(){const on=G&&scene==='play'&&G.mode!=='won'&&G.mode!=='lost';
 
 /* ---------- 1コマ ---------- */
 const lerp=(a,b,k)=>a+(b-a)*k;
-function update(dt){clock+=dt;const k=1-Math.exp(-dt*2.2);
+function update(dt){clock+=dt;const k=snap?1:1-Math.exp(-dt*2.2),k2=snap?1:k*1.2,k6=snap?1:k*.6;snap=false;
+ spin+=dt*(scene==='title'||viewing?.17:.09);if(!eye.drag){look3(eye.va*dt,eye.vb*dt);const f=Math.exp(-dt*2.4);eye.va*=f;eye.vb*=f}
  if(scene==='play'&&G&&!paused){const sp=slow>0?.35:1;slow-=dt;
   for(const[id,d]of drags){const h=G.held.get(id);if(!h){drags.delete(id);continue}const e=Math.min(1,(clock-d.at)/.14);G.move(id,d.x+d.dx*(1-e),d.y+d.dy*(1-e)-d.lift*e)}
   let r=dt*sp;while(r>0){const q=Math.min(r,1/60);G.step(q);r-=q}if(G.tut)tutTick(dt);events();if(G&&scene==='play'&&G.mode==='play')hud()}
  blessHud();
  const cur=G,tot=cur?cur.pow.reduce((a,b)=>a+b,0):0;let ts,ta,tp,td=0,tx,ty,tr;
- if(scene==='title'||!cur){const s=titleStar.pow.reduce((a,b)=>a+b,0);ts=titleStar.pow.map(v=>v/s);ta=1;tp=PAL.title;look.sd=titleStar.seed;const wide=W>760;tr=wide?Math.min(W*.24,H*.38):Math.min(W*.5,H*.25);tx=wide?W/2+95+tr:W*.64;ty=wide?H*.45:H*.54}
+ if(viewing){const s=viewing.pow.reduce((a,b)=>a+b,0);ts=viewing.pow.map(v=>v/s);ta=1;tp=PAL.view;look.sd=viewing.seed;tr=Math.min(W*.42,H*.31)*(viewing.tr?.8:1);tx=W/2;ty=H*.5}
+ else if(scene==='title'||!cur){const s=titleStar.pow.reduce((a,b)=>a+b,0);ts=titleStar.pow.map(v=>v/s);ta=1;tp=PAL.title;look.sd=titleStar.seed;const wide=W>760;tr=wide?Math.min(W*.24,H*.38):Math.min(W*.5,H*.25);tx=wide?W/2+95+tr:W*.64;ty=wide?H*.45:H*.54}
  else{ts=tot?cur.pow.map(v=>v/tot):[.25,.25,.25,.25];ta=Math.min(1,tot/TOTAL);look.sd=cur.seed;tx=cur.cx;ty=cur.cy;tr=cur.R*(.66+.34*ta);tp=PAL[cur.age];
   if(scene==='born'){tp=PAL.born;ta=1;tr=Math.min(W*.36,H*.21);tx=W/2;ty=H*.3}else if(cur.boss){tp=PAL.dark;td=1}
   if(cur.mode==='lost')tr*=.6;
   if(cur.mode!=='won')MU.want=cur.pow.map(v=>Math.min(1,Math.sqrt(v/85)*(v?1:0)));if(scene==='play')for(let i=0;i<4;i++)MU.bless[i]=cur.mode!=='won'&&cur.bless[i]>0?1:0;if(cur.mode==='play'&&MU.age!==cur.age){MU.age=cur.age;MU.tint()}}
- for(let i=0;i<4;i++)look.s[i]=lerp(look.s[i],ts[i],k);look.a=lerp(look.a,ta,k);look.dk=lerp(look.dk,td,k);const kind=cur?(tot?starOf(cur.pow,cur.truths).id:''):titleStar.tr?'truth':starOf(titleStar.pow).id;look.tr=lerp(look.tr,kind==='truth'?1:0,k);look.ic=lerp(look.ic,kind==='nf'?1:0,k);for(let i=0;i<3;i++)for(let j=0;j<3;j++)look.pal[i][j]=lerp(look.pal[i][j],tp[i][j],k*.6);
- if(!cam.r){cam.x=tx;cam.y=ty;cam.r=tr}cam.x=lerp(cam.x,tx,k*1.2);cam.y=lerp(cam.y,ty,k*1.2);cam.r=lerp(cam.r,tr,k*1.2);
+ for(let i=0;i<4;i++)look.s[i]=lerp(look.s[i],ts[i],k);look.a=lerp(look.a,ta,k);look.dk=lerp(look.dk,td,k);const kind=viewing?(viewing.tr?'truth':starOf(viewing.pow).id):cur?(tot?starOf(cur.pow,cur.truths).id:''):titleStar.tr?'truth':starOf(titleStar.pow).id;look.tr=lerp(look.tr,kind==='truth'?1:0,k);look.ic=lerp(look.ic,kind==='nf'?1:0,k);for(let i=0;i<3;i++)for(let j=0;j<3;j++)look.pal[i][j]=lerp(look.pal[i][j],tp[i][j],k6);
+ if(!cam.r){cam.x=tx;cam.y=ty;cam.r=tr}cam.x=lerp(cam.x,tx,k2);cam.y=lerp(cam.y,ty,k2);cam.r=lerp(cam.r,tr,k2);orbitAt();
  flash*=Math.exp(-dt*2.6);shake*=Math.exp(-dt*6);beat*=Math.exp(-dt*5);if(MU.c&&MU.run&&MU.beatAt&&MU.c.currentTime>=MU.beatAt){beat=Math.max(beat,.55);MU.beatAt=0}
  for(let i=parts.length;i--;){const p=parts[i];p.l-=dt*p.d;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-1.7*dt;p.vy*=1-1.7*dt}
  for(let i=waves.length;i--;)if((waves[i].l-=dt*1.25)<=0)waves.splice(i,1);for(let i=texts.length;i--;){texts[i].y-=dt*24;if((texts[i].l-=dt*.85)<=0)texts.splice(i,1)}
@@ -623,8 +654,8 @@ function drawGL(){if(!gl||lostGL)return;const sx=calm?0:(Math.random()-.5)*shake
  gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,sky.f);gl.viewport(0,0,sky.w,sky.h);quad(PR.sky,[0,0,1,1],{c0:look.pal[0],c1:look.pal[1],c2:look.pal[2],uM:look.dk>.5?[.8,.05,.2]:m,uT:clock%2000,uAs:W/H,uE:look.a});
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,glc.width,glc.height);gl.bindTexture(gl.TEXTURE_2D,sky.x);quad(PR.pre,[0,0,1,1],{tx:0,uR:[W,H],uT:clock%2000,uSt:1-.55*look.a*(scene==='play'?.6:1)});
  gl.enable(gl.BLEND);const Q=(x,y,r)=>[(x+sx)/W*2-1,1-(y+sy)/H*2,r/W*2,r/H*2];
- const pu=scene==='born'?0:beat,pr=cam.r*(1+pu*.022); // 誕生のあとは脈打たず、静かに回るだけ
- quad(PR.pl,Q(cam.x,cam.y,pr*1.75),{uS:look.s,uA:look.a,uSd:look.sd,uT:clock%2000,uDk:look.dk,uTr:look.tr,uIc:look.ic,uPu:pu,uPx:1.3/(pr*D)});
+ const pu=scene==='play'?beat:0,pr=cam.r*(1+pu*.022); // 脈打つのは遊んでいるあいだだけ。題字・誕生のあと・星図では、静かに回る
+ quad(PR.pl,Q(cam.x,cam.y,pr*1.75),{uS:look.s,uA:look.a,uSd:look.sd,uT:clock%2000,uDk:look.dk,uTr:look.tr,uIc:look.ic,uPu:pu,uPx:1.3/(pr*D),uRo:spin%6.28318,uV:eyeM()});
  if(!G||scene!=='play')return;const heldT=[...G.held.values()].map(h=>h.s);
  for(const s of[...G.foes,...G.stones.filter(s=>!heldT.includes(s)),...heldT]){const b=Math.min(1,s.born*3),r=(s.boss?56*G.k:G.rad[Math.max(1,s.t)])*(s.foe?1.02:s.t===1?1.18:1.08)*b*(1+(s.pop>0?s.pop*.35:0))*(heldT.includes(s)?1.14:1);quad(PR.st,Q(s.x,s.y,r*1.7*(s.orb>=0?1.12:1)),{uC:s.orb>=0?[1,.86,.58]:COL[s.e],uK:s.orb>=0?5+s.orb:s.t,uT:clock%2000,uH:s.rot,uCh:s.foe?1:0,uX:s.ex>0?1:heldT.includes(s)?.6:0,uB:beat,uPx:1/(r*D)})}}
 
@@ -672,14 +703,22 @@ let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,
 /* ---------- 星図 ---------- */
 let sel=null,back='title';
 function thumb(st,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),s=st.pow.reduce((a,b)=>a+b,0);if(!gl||lostGL){x.fillStyle=HEX[st.pow.indexOf(Math.max(...st.pow))];x.beginPath();x.arc(size/2,size/2,size*.33,0,7);x.fill();return c}
- const f=rt(size,size);gl.viewport(0,0,size,size);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);quad(PR.pl,[0,0,1.15,1.15],{uS:st.pow.map(v=>v/s),uA:1,uSd:st.seed,uT:8,uDk:0,uTr:st.tr?1:0,uIc:starOf(st.pow).id==='nf'?1:0,uPu:0,uPx:3/size});const d=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f.f);gl.deleteTexture(f.x);
+ const f=rt(size,size);gl.viewport(0,0,size,size);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);quad(PR.pl,[0,0,1.15,1.15],{uS:st.pow.map(v=>v/s),uA:1,uSd:st.seed,uT:8,uDk:0,uTr:st.tr?1:0,uIc:starOf(st.pow).id==='nf'?1:0,uPu:0,uPx:3/size,uRo:.72,uV:[1,0,0,0,1,0,0,0,1]});const d=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f.f);gl.deleteTexture(f.x);
  const im=x.createImageData(size,size);for(let y=0;y<size;y++)for(let i=0;i<size;i++){const a=((size-1-y)*size+i)*4,b=(y*size+i)*4,al=Math.max(d[a+3],d[a],d[a+1],d[a+2]);for(let k=0;k<3;k++)im.data[b+k]=al?Math.min(255,d[a+k]*255/al):0;im.data[b+3]=al}x.putImageData(im,0,0);return c}
-function chart(from){back=from;open('chart');sel=null;const n=found();$('#cSum').textContent=n===16?'16の星がすべて揃い、銀河が灯りました。':`見つけた星 ${n} / 16。${n<CH2?`あと${CH2-n}つで第二章が開きます。`:''}星に触れると、その星の歌が流れます。`;const g=$('#grid');g.innerHTML='';
+// 割合を、足して100になる整数にする
+function pct(p){const s=p.reduce((a,b)=>a+b,0)||1,q=p.map(v=>v/s*100),f=q.map(Math.floor);let n=100-f.reduce((a,b)=>a+b,0);for(const i of[0,1,2,3].sort((a,b)=>(q[b]-f[b])-(q[a]-f[a])))if(n-->0)f[i]++;return f}
+// 選んだ星を、星図の小さな姿から広げて眺める
+let chartY=0;
+function view(id,from){const s=STARS.find(s=>s.id===id),o=store.stars[id];if(!o)return;chartY=$('#chart').scrollTop;const q=from&&from.getBoundingClientRect();viewing=o;face();snap=true;update(0);if(q&&!calm){cam.x=q.left+q.width/2;cam.y=q.top+q.height/2;cam.r=q.width*.329}orbitAt();
+ $('#vName').textContent=s.n;$('#vLine').textContent=s.l;$('#vHint').hidden=!!store.turned;$('#vNote').textContent=`${'一二三'[o.mag-1]}等星・${o.n}回誕生・最長${o.best}連鎖・調べ「${PROGS[(o.song||0)%6].name}」`;
+ const c=pct(o.pow);$('#vMix').innerHTML=`<div class="bar">${c.map((v,i)=>v?`<i style="width:${v}%;background:${HEX[i]}"></i>`:'').join('')}</div><div class="num">${c.map((v,i)=>`<span>${EL[i]} ${v}%</span>`).join('')}</div>`;open('view')}
+function unview(){if(!viewing)return;const id=viewing;viewing=null;face();snap=true;update(0);drawGL();open('chart');$('#chart').scrollTop=chartY;const b=[...$('#grid').children].find(x=>store.stars[x.dataset.s]===id);if(b)b.focus({preventScroll:true})}
+function chart(from){back=from;open('chart');sel=null;const n=found();$('#cSum').textContent=n===16?'16の星がすべて揃い、銀河が灯りました。':`見つけた星 ${n} / 16。${n<CH2?`あと${CH2-n}つで第二章が開きます。`:''}星に触れると、近くで眺めながら、その星の歌が聴けます。`;const g=$('#grid');g.innerHTML='';
  for(const s of STARS){const o=store.stars[s.id],b=document.createElement('button');b.dataset.s=s.id;b.setAttribute('aria-pressed','false');if(o)b.append(thumb(o,184));else{const u=document.createElement('div');u.className='un';b.append(u)}const t=document.createElement('span');t.textContent=o?s.n:s.id==='truth'?'最後の星':'未発見';b.append(t);b.setAttribute('aria-label',o?s.n:'未発見の星：'+s.h);g.append(b)}
  $('#info').innerHTML='<p>暗い星に触れると、創り方の手がかりが見られます。</p>'}
 $('#grid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;for(const x of $('#grid').children)x.setAttribute('aria-pressed',x===b);const s=STARS.find(s=>s.id===b.dataset.s),o=store.stars[s.id];
  $('#info').innerHTML=o?`<b>${s.n}</b><p>${s.l}</p><p>${'一二三'[o.mag-1]}等星・${o.n}回誕生・最長${o.best}連鎖・調べ「${PROGS[(o.song||0)%6].name}」</p>`:`<b>${s.id==='truth'?'最後の星':'未発見の星'}</b><p>創り方：${s.h}</p>`;
- if(o){MU.init();MU.want=o.pow.map(v=>Math.min(1,v/80));MU.lv=MU.want.slice();MU.start(o.song||0,2,'sabi')}else MU.tap()};
+ if(o){MU.init();MU.want=o.pow.map(v=>Math.min(1,v/80));MU.lv=MU.want.slice();MU.start(o.song||0,2,'sabi');view(s.id,b.querySelector('canvas'))}else MU.tap()};
 
 // 第二章のきまりは、開いてから見せる
 function help(){const o=ldOn();$('#graces').innerHTML=GRACE.map((g,e)=>`<span>${sign(e,HEX[e])}${store.met[e]?g.d:'まだ出会っていない恵み'}</span>`).join('');for(const x of document.querySelectorAll('[data-ld]'))x.hidden=!o;$('#ldYet').hidden=o;$('#bTut2').textContent=o?'光と闇の練習':'第二章を先に試す';$('#bEarly').hidden=!(store.early&&found()<CH2);open('help')}
@@ -687,17 +726,17 @@ function help(){const o=ldOn();$('#graces').innerHTML=GRACE.map((g,e)=>`<span>${
 /* ---------- ボタン ---------- */
 const on=(id,f)=>$(id).addEventListener('click',()=>{MU.init();MU.tap();f()});
 on('#bPlay',go);on('#bCont',()=>newGame(store.run));on('#bChart',()=>chart('title'));on('#bChart2',()=>chart('end'));on('#bBack',()=>{if(back==='end'){open('end');MU.want=G.pow.map(v=>Math.min(1,v/90));MU.start(G.song,3,'sabi')}else title()});
-on('#bHelp',()=>{back='title';help()});on('#bHelp2',()=>{back='pause';help()});on('#bBack2',()=>open(back==='pause'?'pause':'title'));on('#bTut',()=>tutorial('base'));on('#bTut2',()=>{if(!ldOn())store.early=1;store.tut=1;keep();tutorial('ld')});on('#bEarly',()=>{store.early=0;keep();help()});
+on('#bView',unview);on('#bHelp',()=>{back='title';help()});on('#bHelp2',()=>{back='pause';help()});on('#bBack2',()=>open(back==='pause'?'pause':'title'));on('#bTut',()=>tutorial('base'));on('#bTut2',()=>{if(!ldOn())store.early=1;store.tut=1;keep();tutorial('ld')});on('#bEarly',()=>{store.early=0;keep();help()});
 const pause=()=>{if(scene!=='play'||paused||!G||G.mode!=='play')return;paused=true;for(const k of drags.keys())G.release(k);drags.clear();events();if(!G||G.mode!=='play'){paused=false;return}MU.stop();$('#bSnd').textContent=MU.on?'音：あり':'音：なし';open('pause')};
 on('#bPause',pause);on('#bResume',()=>{paused=false;open('');MU.run=true});on('#bQuit',()=>{T=null;title()});on('#bQuit2',title);on('#bAgain',go);
 on('#bSnd',()=>{store.snd=store.snd?0:1;keep();MU.mute(!store.snd);$('#bSnd').textContent=store.snd?'音：あり':'音：なし'});
 on('#bRetry',()=>{const s=G.song;G.load(G.save);G.song=s;clearFx();open('');hudKey='';MU.start(G.song,G.age,G.boss?'dark':'play');saveRun();if(!G.boss)call(AGES[G.age].n,'もう一度、ここから')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();MU.c&&MU.c.suspend&&MU.c.suspend()}else if(MU.c)MU.c.resume().catch(()=>{})});
-addEventListener('keydown',e=>{if(e.key==='Escape')paused?$('#bResume').click():pause()});
+addEventListener('keydown',e=>{if(e.key==='Escape')viewing?unview():paused?$('#bResume').click():pause()});
 $('#bless').innerHTML=GRACE.map((g,e)=>`<div hidden style="--c:${HEX[e]}">${sign(e,HEX[e])}<span>${g.s}</span><i></i></div>`).join('');
 $('#pairs').innerHTML=[[0,1],[2,3]].map(p=>`<div>${p.map(e=>`${sign(e,HEX[e])}${EL[e]}`).join('<span>と</span>')}</div>`).join('');
 if(document.fonts&&document.fonts.load)document.fonts.load('700 30px "Zen Old Mincho"','連鎖光核真理極光輝石闇昇華反転浄化恵み火水風土の上で離す +0123456789').catch(()=>{});
 fit();title();requestAnimationFrame(frame);
-window.HOSHI={go,help,get T(){return T},starOf,get G(){return G},set G(g){G=g},store,update,drawGL,drawFX,newGame,tutorial,events,chart,title,look,cam,get scene(){return scene},set scene(s){scene=s},open};
+window.HOSHI={go,help,view,unview,eye,pct,get spin(){return spin},get viewing(){return viewing},get T(){return T},starOf,get G(){return G},set G(g){G=g},store,update,drawGL,drawFX,newGame,tutorial,events,chart,title,look,cam,get scene(){return scene},set scene(s){scene=s},open};
 }
 </script></body></html>
