@@ -1,0 +1,10 @@
+// 負けたあとのやり直し：念押し、器の戻り方、同じ陣／並びを変えた陣、途中で閉じても同じ画面に戻ること。node tools/kagami/test/lost.js
+const { chromium } = require('playwright'), A = require('assert');
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8123/kagami/');
+  await p.evaluate(() => { const S = KG.fresh(5), s = KT.store; S.battle = 5; S.hp = 3; S.hand = [{ e: 0, p: 9, b: 9 }, { e: 2, p: 8, b: 8 }]; S.shadows = [{ e: 1, q: 6 }]; KG.deal(S); s.tut = true; s.run = { S, ck: S, phase: 'battle', g: null, fail: 0 }; localStorage.setItem('kagami.v1', JSON.stringify(s)); }); await p.reload(); await p.click('#t-go');
+  const st = () => p.evaluate(() => JSON.parse(JSON.stringify(KT.S))), q = S => JSON.stringify(S.cols.map(c => c.map(x => [x.e, x.q]))), lose = async () => { const r = (await st()).round; await p.click('#end'); if (await p.locator('#re').count()) return; A.match(await p.innerText('#end'), /砕けます/); A.equal((await st()).round, r); await p.click('#end'); await p.waitForSelector('#re'); };
+  const a = await st(); await lose(); await p.reload(); await p.click('#t-go'); await p.waitForSelector('#re'); if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/lost.png' }); await p.click('#re'); let s = await st(); A.equal(s.hp, 25); A.equal(q(s), q(a)); A.equal(s.st.redo, 1);
+  await p.evaluate(() => { KT.S.hp = 1; KT.draw(); }); await lose(); await p.click('#re2'); s = await st(); A.equal(s.hp, 35); A.notEqual(q(s), q(a)); A.equal(s.cols.flat().length, a.cols.flat().length); A.ok(s.hand.every(h => !h.used && h.p === h.b)); A.equal(s.battle, 5);
+  await p.click('#menu'); await p.click('#m2'); s = await st(); A.equal(s.hp, 35); A.equal(s.st.redo, 3); await p.click('#menu'); await p.click('#m5'); await p.click('#t-new'); await p.click('#n'); await p.click('#t-go'); A.equal((await st()).battle, 5); A.deepEqual(errs, []); console.log('やり直し：よし'); await b.close();
+})().catch(e => { console.error(String(e).slice(0, 800)); process.exit(1); });
