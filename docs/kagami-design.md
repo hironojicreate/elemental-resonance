@@ -27,7 +27,12 @@
 - 保存：localStorage `kagami.v1`（旅の途中・記録・音の設定）
 - 見分け：元素は色だけでなく、明るさ・模様・字で分ける。敵の字は左右が逆。
 
+## 指で触れるときの約束
+- 場・手札・光闇無垢の上では `touchstart` の既定の動きを止めている。その中に置くボタン（練習の「次へ」など）は必ず除く。除かないと、マウスでは押せるのに指では押せない。
+- 指が触れているあいだに、触れた札の要素を作り直さない（印だけ付け替える `mark()`）。作り直すと、なぞったあとの最初のタップが効かなくなる。
+- 下のボタンの列は高さを変えない。変わると場の大きさが変わって描き直しが起き、念押しの表示が消える。
+
 ## 試験（リポジトリの根で `python3 -m http.server 8123` を動かしてから）
 - `node tools/kagami/test/rules.js` きまりと、越えられる割合
-- `CALM=1 node tools/kagami/test/play.js ph fill 1` 指の動きで十二戦を通す（ph・pc・sm、fill・stack・rest、深さ）。`FROM=3 TO=5` で、本来の動きのまま一部だけ
+- `CALM=1 node tools/kagami/test/play.js ph fill 1` 指の動きで十二戦を通す（ph・sm は本物のタッチ、pc はマウス。fill・stack・rest、深さ）。`FROM=3 TO=5` で一部だけ（CALM なしなら本来の動き）。タッチは遅いので `0 3`・`4 7`・`8 11` に分けて同時に回す
 - `node tools/kagami/test/tutorial.js ph` チュートリアル／`node tools/kagami/test/lost.js` 負けたあとのやり直し／`node tools/kagami/test/sound.js` 音割れとプチ音

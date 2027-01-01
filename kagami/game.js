@@ -50,6 +50,8 @@
     hand.innerHTML = Array.from({ length: K.MAX }, (_, i) => { const a = S.hand[i]; if (!a) return '<span class="slot"></span>'; const off = a.used || a.p <= 0, up = K.gain(a); return `<button type="button" id="h${i}" data-i="${i}" class="card own e${a.e}${i === sel && !off && !placing ? ' on' : ''}${off ? ' off' : ''}" aria-pressed="${i === sel}" aria-label="${N[a.e]}の札、力${a.p}${off ? '、この手番は使い終わり' : ''}">${face(a.e, a.p, false)}${a.p <= 0 ? '<s>散</s>' : a.used ? '<s>済</s>' : ''}${up ? `<em>＋${up}</em>` : ''}</button>`; }).join('');
     spBox.innerHTML = (mode === 'lesson' ? (les.sp || []) : S.own).map(k => `<button type="button" data-k="${k}" id="sp-${k}" class="card own ${k}${placing === k ? ' on' : ''}${S.sp.includes(k) ? '' : ' off'}" aria-label="${SP[k][0]}の札${S.sp.includes(k) ? '' : '、使い終わり'}">${spFace(k)}</button>`).join('');
   }
+  // 選びの印だけを付け替える。指が触れているあいだに札を作り直すと、触れた先が消えて、次のタップが効かなくなる
+  const mark = () => { for (const b of hand.querySelectorAll('button')) { const on = +b.dataset.i === sel; b.classList.toggle('on', on && !placing && !b.classList.contains('off')); b.setAttribute('aria-pressed', on); } for (const b of spBox.children) b.classList.toggle('on', b.dataset.k === placing); };
   const nextCells = () => { const q = path[path.length - 1], t = path.length ? K.trace(S, sel, path) : null; if (t && t.ended) return []; return (q ? [[1, 0], [-1, 0], [0, 1], [0, -1]].map(d => ({ c: q.c + d[0], y: q.y + d[1] })) : [0, 1, 2, 3].map(c => ({ c, y: 0 }))).filter(z => z.c >= 0 && z.c < 4 && z.y >= 0 && K.trace(S, sel, [...path, z]).ok); };
   function paint() {                           // 道・歩ける札・数字
     const a = S.hand[sel], t = path.length ? K.trace(S, sel, path) : null, live = a && !a.used && a.p > 0 && active(), put = placing && active();
@@ -63,8 +65,8 @@
     let svg = pts.length ? `<polyline points="${pts.map(p => p.join()).join(' ')}"/>` : ''; const h = !path.length && active() && hintNow();
     if (h && (h.path || h.k)) { const q = h.k ? [h] : h.path, from = (h.k ? $('#sp-' + h.k) : $('#h' + h.i)).getBoundingClientRect(), f = field.getBoundingClientRect(); pts = [[from.left + from.width / 2 - f.left, from.top - f.top], ...(h.k ? [] : [[mid(q[0])[0], G.H + 10]]), ...q.map(mid)]; const a0 = pts[0], a1 = pts[1], yy = near.getBoundingClientRect().top - f.top, m = [a0[0] + (a1[0] - a0[0]) * Math.max(0, Math.min(1, (yy - a0[1]) / (a1[1] - a0[1]))), yy]; svg += `<polyline class="hint ink" points="${a0.join()} ${m.join()}"/><polyline class="hint" points="${[m, ...pts.slice(1)].map(p => p.join()).join(' ')}"/>${calm ? '' : `<circle r="11"><animateMotion dur="${1.1 + .35 * pts.length}s" repeatCount="indefinite" path="M${pts.map(p => p.join(' ')).join('L')}"/></circle>`}`; }
     $('#trail').innerHTML = svg;
-    sure = false; const B = K.bite(S), D = K.clear(S), dead = B >= S.hp && mode === 'play'; $('#end').classList.toggle('dead', dead && !D); $('#hp').textContent = S.hp; $('#hpbar').style.width = S.hp / K.HP * 100 + '%';
-    $('#end').innerHTML = `手番を終える<small>${B && !D && !(les && !les.end) ? `器に −${B}${dead ? '（砕けます）' : ''}` : ''}</small>`; $('#end').disabled = !active() || (mode === 'lesson' && !les.end); $('#undo').disabled = !active() || !past.length;
+    const B = K.bite(S), D = K.clear(S), dead = B >= S.hp && mode === 'play'; $('#end').classList.toggle('dead', dead && !D); $('#hp').textContent = S.hp; $('#hpbar').style.width = S.hp / K.HP * 100 + '%';
+    $('#end').innerHTML = `手番を終える<small>${B && !D && !(les && !les.end) ? (dead ? `器 −${B} で砕けます` : `器に −${B}`) : ''}</small>`; if (dead && sure === now()) $('#end').innerHTML = '器が砕けます<small>もう一度で終える</small>'; $('#end').disabled = !active() || (mode === 'lesson' && !les.end); $('#undo').disabled = !active() || !past.length;
     $('#where').textContent = mode === 'lesson' ? '練習' : `${S.battle + 1}戦目　${FORM[S.form] || ''}　${S.round}手番`;
     if (!active()) return;
     if (put) line.textContent = `${SP[placing][0]}を重ねる札を選んでください`;
@@ -78,7 +80,7 @@
 
   // ---- 指
   const cellAt = (x, y, loose) => { const r = field.getBoundingClientRect(), G = geo(), px = x - r.left, py = r.bottom - y, c = Math.floor(px / (G.cw + G.g)), v = Math.floor(py / (G.ch + G.g)); if (c < 0 || c > 3 || v < 0 || v > 3) return null; const fx = (px - c * (G.cw + G.g)) / G.cw, fy = (py - v * (G.ch + G.g)) / G.ch, m = loose ? 0 : .12; return fx >= m && fx <= 1 - m && fy >= m && fy <= 1 - m ? { c, y: v } : null; };
-  let whyT = 0, sure = false; const WHY = { deaf: (e, x) => `${N[e]}は、${N[x.e]}を通れません`, big: (e, x, p) => `${N[x.e]} ${x.q} を吸うには、力が足りません（いま ${p}）` };
+  let whyT = 0, sure = ''; const now = () => [S.battle, S.round, S.hp, S.sp, S.hand.map(h => +h.used)].join(); const WHY = { deaf: (e, x) => `${N[e]}は、${N[x.e]}を通れません`, big: (e, x, p) => `${N[x.e]} ${x.q} を吸うには、力が足りません（いま ${p}）` };
   const say = s => { const w = $('#why'); w.textContent = s; w.classList.remove('fx'); void w.offsetWidth; w.classList.add('fx'); whyT = Date.now() + 600; };
   function touch(q) {
     if (!q) return; const z = path[path.length - 1]; if (z && z.c === q.c && z.y === q.y) return;
@@ -87,12 +89,12 @@
     if (t.ok) { path.push(q); A.touch(t.e, path.length - 1); paint(); }
     else if (WHY[t.why] && Date.now() > whyT) { const x = S.cols[q.c][q.y], n = path.length ? K.trace(S, sel, path) : S.hand[sel]; say(WHY[t.why](x.mk === 'D' ? K.opp(n.e) : n.e, x, x.mk === 'L' ? n.p * 2 : n.p)); }
   }
-  const pick = i => { const a = S.hand[i]; if (!a || a.used || a.p <= 0) return false; sel = i; path = []; placing = ''; drawHand(); paint(); return true; };
+  const pick = i => { const a = S.hand[i]; if (!a || a.used || a.p <= 0) return false; sel = i; path = []; placing = ''; mark(); paint(); return true; };
   function put(k, q) { if (!q || !K.canPlace(S, k, q.c, q.y)) { if (q) say(k === 'muku' && S.cols[q.c][q.y] && S.cols[q.c][q.y].core ? '核には、無垢を重ねられません' : 'そこには重ねられません'); return false; } past.push(K.clone(S)); K.place(S, k, q.c, q.y); placing = ''; aim = null; A.put(); k === 'hikari' ? A.light() : k === 'yami' ? A.dark() : A.pure(); acted({ k, c: q.c, y: q.y }); keep(); draw(); return true; }
   document.addEventListener('pointerdown', e => {
-    if (!active() || e.button || drag) return; const h = e.target.closest('#hand [data-i]'), s = e.target.closest('#sp [data-k]'), f = field.contains(e.target);
+    if (!active() || e.button || drag || inBtn(e)) return; const h = e.target.closest('#hand [data-i]'), s = e.target.closest('#sp [data-k]'), f = field.contains(e.target);
     if (!h && !s && !f) return; A.wake();
-    if (s) { const k = s.dataset.k; if (!S.sp.includes(k)) return; e.preventDefault(); path = []; const was = placing === k; placing = k; drag = { id: e.pointerId, kind: 'sp', k, x0: e.clientX, y0: e.clientY, was }; const d = drag.el = document.createElement('div'); d.className = `card own carry ${k}`; d.innerHTML = spFace(k); d.style.display = 'none'; body.append(d); drawHand(); paint(); return; }
+    if (s) { const k = s.dataset.k; if (!S.sp.includes(k)) return; e.preventDefault(); path = []; const was = placing === k; placing = k; drag = { id: e.pointerId, kind: 'sp', k, x0: e.clientX, y0: e.clientY, was }; const d = drag.el = document.createElement('div'); d.className = `card own carry ${k}`; d.innerHTML = spFace(k); d.style.display = 'none'; body.append(d); mark(); paint(); return; }
     if (f && placing) { const q = cellAt(e.clientX, e.clientY, 1); if (q) { e.preventDefault(); put(placing, q); } return; }
     const c = f ? cellAt(e.clientX, e.clientY) : null; if (h) { if (!pick(+h.dataset.i)) return; } else { const a = S.hand[sel]; if (!c) return; if (!a || a.used || a.p <= 0) { say('先に、下の札を選んでください'); return; } }
     e.preventDefault(); drag = { id: e.pointerId, kind: 'run', x: e.clientX, y: e.clientY }; if (c) touch(c);
@@ -104,14 +106,15 @@
   });
   const drop = e => {
     if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
-    if (d.kind === 'sp') { d.el.remove(); if (d.moved) { const q = e.type === 'pointerup' && aim; aim = null; if (!q || !put(d.k, q)) { placing = ''; drawHand(); paint(); } } else if (d.was) { placing = ''; drawHand(); paint(); } return; }
+    if (d.kind === 'sp') { d.el.remove(); if (d.moved) { const q = e.type === 'pointerup' && aim; aim = null; if (!q || !put(d.k, q)) { placing = ''; mark(); paint(); } } else if (d.was) { placing = ''; mark(); paint(); } return; }
     if (path.length && e.type === 'pointerup' && e.clientY < near.getBoundingClientRect().top + 26) go(); else { path = []; paint(); }
   };
   document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
-  for (const z of [field, hand, spBox]) z.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  // 指で触れた既定の動きを止めると、場の中のボタン（練習の「次へ」）まで押せなくなるので、ボタンは除く
+  const inBtn = e => e.target.closest('#say button'); for (const z of [field, hand, spBox]) z.addEventListener('touchstart', e => { if (!inBtn(e)) e.preventDefault(); }, { passive: false });
   document.addEventListener('keydown', e => {
     if (!active() || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key, dir = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
-    if (/^[1-6]$/.test(k)) pick(+k - 1); else if (k === 'Enter' && path.length) { e.preventDefault(); go(); } else if (k === 'Escape') { path = []; placing = ''; drawHand(); paint(); } else if (k === 'z') $('#undo').click(); else if (k === 'e') $('#end').click();
+    if (/^[1-6]$/.test(k)) pick(+k - 1); else if (k === 'Enter' && path.length) { e.preventDefault(); go(); } else if (k === 'Escape') { path = []; placing = ''; mark(); paint(); } else if (k === 'z') $('#undo').click(); else if (k === 'e') $('#end').click();
     else if (dir) { e.preventDefault(); const q = path[path.length - 1]; if (!q) { const o = K.options(S, sel); if (o.length) touch({ c: o[0], y: 0 }); } else { const t = { c: q.c + dir[0], y: q.y + dir[1] }; if (path.length === 1 && dir[0] && !K.trace(S, sel, [...path, t]).ok) { const o = K.options(S, sel), j = o.indexOf(q.c) + dir[0]; if (o[j] !== undefined) { path = []; touch({ c: o[j], y: 0 }); } } else if (t.c >= 0 && t.c < 4 && t.y >= 0) touch(t); } }
   });
 
@@ -141,7 +144,7 @@
   function pop(x, y, s) { const d = document.createElement('div'); d.className = 'pop'; d.style.transform = `translate(${x}px,${y}px)`; d.textContent = s; field.append(d); setTimeout(() => d.remove(), 800); }
   function bits(x, y, n, cl) { if (!calm) for (let k = 0; k < n; k++) { const q = document.createElement('div'); q.className = `bit ${cl[k % cl.length]}`; field.append(q); const r = Math.random() * 6.28, l = 30 + Math.random() * 60; q.animate([{ transform: `translate(${x}px,${y}px) rotate(0)`, opacity: 1 }, { transform: `translate(${x + Math.cos(r) * l}px,${y + Math.sin(r) * l}px) rotate(${r * 90}deg) scale(.2)`, opacity: 0 }], { duration: 420 + Math.random() * 260, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => q.remove(); } }
   async function endTurn() {
-    if (!active() || (mode === 'lesson' && !les.end)) return; if (mode === 'play' && !sure && K.bite(S) >= S.hp && !K.stuck(S)) { sure = true; $('#end').innerHTML = '器が砕けます<small>もう一度押すと、手番を終えます</small>'; return; } busy = true; path = []; placing = ''; const d = K.bite(S); drawHand(); paint();
+    if (!active() || (mode === 'lesson' && !les.end)) return; if (mode === 'play' && sure !== now() && K.bite(S) >= S.hp && !K.stuck(S)) { sure = now(); paint(); return; } sure = ''; busy = true; path = []; placing = ''; const d = K.bite(S); drawHand(); paint();
     if (d) { A.bite(); for (const c of S.cols) if (c[0] && c[0].q && !calm) els.get(c[0].id).animate([{ translate: '0 0' }, { translate: '0 26px' }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' }); pop(0, field.clientHeight - 6, ''); if (!calm) $('#hpbox').animate([{ translate: '0' }, { translate: '-5px' }, { translate: '4px' }, { translate: '0' }], { duration: 300, delay: 120 }); await wait(380); }
     const flip = S.boss === 'flip'; K.endRound(S); if (mode === 'play') S.st.rounds++; past = []; acted({ end: 1 });
     if (flip && S.hp > 0) { A.flip(); $('#hp').textContent = S.hp; if (!calm) await Promise.all(S.cols.flatMap((c, i) => c.slice(0, K.VIS).map(async (x, y) => { const el = els.get(x.id); if (!el) return; await wait(i * 50 + y * 40); await el.animate([{ rotate: 'y 0deg' }, { rotate: 'y 90deg' }], { duration: 150 }).finished; el.className = cellCls(x); el.innerHTML = cellHtml(x); el.dataset.s = sig(x); await el.animate([{ rotate: 'y 90deg' }, { rotate: 'y 0deg' }], { duration: 170 }).finished; }))); }
