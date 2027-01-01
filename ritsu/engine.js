@@ -14,7 +14,7 @@ function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
 // o = { deck, foes, skills[4], hp, maxHp, rnd, fixed }　fixed なら deck の並びのまま上から引く
 function start(o) {
   const r = o.rnd || Math.random;
-  return { p: [0, 0, 0, 0], veil: [0, 0, 0, 0], sk: o.skills || [null, null, null, null], draw: o.fixed ? o.deck.slice().reverse() : shuffle(o.deck, r), hand: [], disc: [],
+  return { p: [0, 0, 0, 0], veil: [0, 0, 0, 0], sk: (o.skills || [null, null, null, null]).slice(), draw: o.fixed ? o.deck.slice().reverse() : shuffle(o.deck, r), hand: [], disc: [],
     q: o.foes.map(f => ({ ...f, hp0: f.hp })), hp: o.hp, max: o.maxHp, plays: 0, base: 3, lim: 5, turn: 0, calm: 0, tune: 0, hush: false, fresh: false, over: 0, used: [0, 0], rung: [0, 0, 0, 0],
     K: o.K, rnd: r, st: { rel: 0, prod: 0, ring: 0, big: 0, hurt: 0 } };
 }
@@ -28,7 +28,9 @@ function drawN(S, n, F) {
   }
 }
 const refill = (S, F) => drawN(S, Math.max(0, S.lim - S.hand.length - (S.unk || 0)), F);
-function beginTurn(S, F) { S.turn++; S.plays = S.base; S.hush = false; S.fresh = false; S.used = [0, 0]; S.rung = [0, 0, 0, 0]; refill(S, F); act(S, F, x => x.emit('dawn', -1)); }
+// 主のきまり：rise 攻めが強くなる／ebb 座が1ずつ引く／spin 律が隣へ回る／shell 小さい払いをはね返す／cycle 攻めの元素が移る／echo ぴったり0でないと余りが戻る
+const SPIN = [2, 0, 3, 1], CYCLE = [2, 3, 1, 0];                         // 隅は時計まわりに、元素は 火→風→水→土 の順に
+function beginTurn(S, F) { S.turn++; const sp = foe(S); if (sp && sp.spin && S.turn > 1 && S.sk.some(Boolean)) { S.sk = SPIN.map(c => S.sk[c]); F && F.push({ ev: 'spin' }); } S.plays = S.base; S.hush = false; S.fresh = false; S.used = [0, 0]; S.rung = [0, 0, 0, 0]; refill(S, F); act(S, F, x => x.emit('dawn', -1)); }
 
 // ひと手。中で起きた出来事が律を鳴らす。律はそれぞれ一手番に一度（調律すると、また鳴れる）
 function act(S, F, fn) {
@@ -40,6 +42,7 @@ function act(S, F, fn) {
       const f = foe(S); if (!f || S.over || n <= 0) return;
       if (f.shell && n < f.shell && src === 'free') { F && F.push({ ev: 'clink', n }); return; }
       const a = f.hp; f.hp -= n; F && F.push({ ev: 'hit', n, a, left: f.hp, src });
+      if (f.hp < 0 && f.echo) { f.hp = -f.hp; F && F.push({ ev: 'echo', hp: f.hp }); return; }   // こだま：余りだけ、乱れが戻る
       if (f.hp > 0) return;
       const exact = f.hp === 0; S.q.shift(); S.calm++; S.fresh = true; F && F.push({ ev: exact ? 'tune' : 'calm', f, over: -f.hp });
       if (!S.q.length) { if (exact) S.tune++; S.over = 1; F && F.push({ ev: 'win' }); return; }
@@ -103,7 +106,10 @@ function endTurn(S, F) {
       if (n > 0) { S.hp -= n; S.st.hurt += n; F && F.push({ ev: 'hurt', n, hp: Math.max(0, S.hp) }); if (S.hp <= 0) { S.over = -1; F && F.push({ ev: 'lose' }); } }
     });
   }
-  const g = foe(S); if (g && !S.over && g.rise && g === f) { g.atk += g.rise; F && F.push({ ev: 'rise', n: g.rise, atk: g.atk }); }
+  if (S.over || foe(S) !== f || S.fresh) return;
+  if (f.ebb) { const es = [0, 1, 2, 3].filter(e => S.p[e] > 0); if (es.length) { F && F.push({ ev: 'ebb', es: es.slice() }); es.forEach(e => lose(S, e, Math.max(0, S.p[e] - f.ebb), F)); } }
+  if (f.rise) { f.atk += f.rise; F && F.push({ ev: 'rise', n: f.rise, atk: f.atk }); }
+  if (f.cycle) { f.e = CYCLE[f.e]; F && F.push({ ev: 'cycle', e: f.e }); }
 }
-root.RT = { ADJ, OPP, TOP, UP, LOW, power, tier, LIFT, mulberry, shuffle, start, copy, beginTurn, canPlay, play, canFree, free, endTurn, foe };
+root.RT = { ADJ, OPP, TOP, UP, LOW, power, tier, LIFT, mulberry, shuffle, start, copy, beginTurn, canPlay, play, canFree, free, endTurn, foe, CYCLE };
 })(typeof window !== 'undefined' ? window : globalThis);

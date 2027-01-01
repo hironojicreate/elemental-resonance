@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>律合わせ 企画</title>
-<meta name="claude:search" content="元素調律の物語カードゲーム「律合わせ」（仮の題）の企画ページ。調律師になり、火と水、風と土の札を重ねて育て、向かい合う力をかけ算でぶつけて、混沌の乱れをちょうど0に鎮める。上の句と下の句を合わせて技〈律〉をつくる。はじめの国の三戦をページの中で遊べ、光・闇・無垢、四つの国の主、物語の結末、試算、ほかの二案を読める。">
+<html lang="ja"><head><meta charset="utf-8"><title>律合わせ</title>
+<meta name="claude:search" content="元素調律の物語カードゲーム「律合わせ」。調律師になり、火と水、風と土の札を重ねて育て、向かい合う力をかけ算でぶつけて、混沌の乱れをちょうど0に鎮める。上の句と下の句を合わせて技〈律〉をつくり、盤の四隅に置く。四つの国をめぐり、師との最後の戦いへ。選んだ句で結末が変わる。旅の途中で保存される、一人用のブラウザゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
@@ -9,62 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yomogi&text=水が満ちる&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&text=風が運ぶ&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=土が肥える&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&text=時が止まる&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=New+Tegomin&text=闇が呑む&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
-<section id="stage" aria-label="律合わせ はじめの国の見本"><div id="bg"><i></i><i></i></div><canvas id="gl"></canvas><div id="ui"></div><canvas id="fx"></canvas></section>
+<section id="stage" aria-label="律合わせ"><div id="bg"><i></i><i></i></div><canvas id="gl"></canvas><div id="ui"></div><canvas id="fx"></canvas></section>
 
-<main id="plan">
-<section class="band"><div class="in">
- <h2>混沌を、ちょうど0に調律する</h2>
- <p class="lead">まんなかに混沌、そのまわりに四つの元素の座。向かい合うのは、火と水、風と土。反対どうしを育ててぶつけ、乱れを鎮めていくカードバトルです。</p>
- <div class="how">
-  <article><div class="fig" id="f1"></div><h3>重ねる（合成）</h3><p>手札を同じ元素の座に重ねると、力が足されます。一手番に三枚まで。力は雫、輝石、光核と育ち、9で真理になります。</p></article>
-  <article><div class="fig" id="f2"></div><h3>払う（対消滅）</h3><p>向かい合う座どうしを、混沌ごしにぶつけます。二つの力の<b>かけ算</b>だけ乱れが鎮まり、座は空にもどります。片方だけ大きく育てても、うまくいきません。</p></article>
-  <article><div class="fig" id="f3"></div><h3>ちょうど0で〈調律〉</h3><p>乱れをぴったり0にすると、札も手数も払いもすべて戻り、もう一手番つづけられます。「3×4で12」と狙いを組むのが、この戦いの芯です。</p></article>
-  <article><div class="fig" id="f4"></div><h3>攻めは、反対の元素で受け止める</h3><p>残った混沌は、手番の終わりに攻めてきます。火の攻めなら、水の座が受け止めて力が減る。払って攻めるか、残して守るかを毎回選びます。</p></article>
- </div>
-</div></section>
-
-<section class="band ink"><div class="in">
- <h2>技は、上の句と下の句を合わせてつくる</h2>
- <p class="lead">調律師のスキルが〈律〉です。師が残した上の句は「きっかけ」、旅先の人がくれる下の句は「はたらき」。6×6で36の律ができ、戦いの前に四隅へ置きます。条件がそろうと、ひとりでに鳴ります。</p>
- <div class="make"><div class="out"><span id="mk"></span><p id="mkd" aria-live="polite"></p></div>
-  <div><h3>上の句　師の字</h3><div class="pk" id="pu"></div><h3>下の句　旅で出会う人の字</h3><div class="pk" id="pl"></div></div></div>
- <p class="note">四隅は、となり合う二つの座だけを聴いています。同じ律でも、「火と風」の隅に置くか「水と土」の隅に置くかで、戦い方が変わります。鳴るのは、一手番に一度ずつです。</p>
-</div></section>
-
-<section class="band"><div class="in">
- <h2>光・闇・無垢は、数字を持たない札</h2>
- <div class="tri" id="tri"></div>
-</div></section>
-
-<section class="band ink"><div class="in">
- <h2>四つの国を、好きな順にめぐる</h2>
- <p class="lead">国ごとに三つの戦いがあり、最後にその国の主が待っています。進み方は「錬成の書」と同じく、勝つたびに札や句を選んで育っていく形です。主ごとに、きまりがひとつだけ変わります。</p>
- <div class="lands" id="lands"></div>
-</div></section>
-
-<section class="band last" id="last"><div class="in">
- <h2>離されたふたつを、会わせる</h2>
- <p>混沌は、世界の外から来た敵ではありません。消えていくものを惜しんだ師が、火と水、風と土を引き離した。消えられなくなった元素があふれて、混沌になったのです。</p>
- <p>旅の終わりは、世界のまんなかの「空の座」。師が生んだ最後の混沌は、乱れがどれも同じ数どうしのかけ算です。81は、真理と真理を会わせて、ようやく届く数です。</p>
- <div class="sq" aria-label="最後の混沌の乱れ 16、36、64、81"><span>16</span><span>36</span><span>64</span><span>81</span></div>
- <p>師の最後の一枚は、「調律すれば、」。その先の句は、あなたが選びます。選んだ句で、世界のその後が変わります。</p>
-</div></section>
-
-<section class="band"><div class="in">
- <h2>考えるほど、勝てる</h2>
- <p class="lead">四つの国と空の座、あわせて13の戦いを、自動の打ち手に通しで遊ばせた勝率です。</p>
- <div class="bars" id="bars"></div>
- <p class="note" id="barn"></p>
-</div></section>
-
-<section class="band ink"><div class="in">
- <h2>ほかに考えた、二つの戦い方</h2>
- <div class="two">
-  <article><svg viewBox="0 0 380 250" aria-hidden="true" id="s1"></svg><h3>世界の盤</h3><p>九つの土地に、混沌のトークンが手番ごとに広がっていきます。元素の札を土地に置いて育て、あふれる前に食い止める。世界を守る感じは強いものの、一手の手ごたえは小さくなります。</p></article>
-  <article><svg viewBox="0 0 380 250" aria-hidden="true" id="s2"></svg><h3>調べの環</h3><p>札を輪に並べると、針がひとまわりするたびに順に鳴り、隣どうしで合成と対消滅が起きます。組んで眺める楽しさが中心で、戦いの最中に選ぶことは少なめです。</p></article>
- </div>
-</div></section>
-</main>
-<script src="engine.js"></script><script src="data.js"></script><script src="shader.js"></script><script src="audio.js"></script><script src="board.js"></script><script src="game.js"></script><script src="plan.js"></script>
+<script src="engine.js"></script><script src="trip.js"></script><script src="data.js"></script><script src="shader.js"></script><script src="audio.js"></script><script src="board.js"></script><script src="game.js"></script>
 </body></html>

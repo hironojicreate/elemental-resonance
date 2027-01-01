@@ -1,9 +1,10 @@
 /* 律合わせ：音。座の力（1〜9）がそのまま音の高さになる。向かい合う座が同じ力なら、同じ音が重なって澄む。
+   戦いのあいだは、四つの座の力を順に鳴らした「調べ」が静かに流れる。盤が変われば、旋律も変わる。
    混沌は「うなり」（わずかにずれた二つの音の揺れ）。乱れが減るほど揺れは遅くなり、ぴったり0で消える。調律師が耳で追うのと同じ音 */
 const RS = (() => {
-  let ac = null, out = null, on = true, drone = null;
+  let ac = null, out = null, level = 2, drone = null, key = 0, song = null;
   const SC = [0, 0, 3, 5, 7, 10, 12, 15, 17, 19];                 // 力1〜9 → ニ短調の五音
-  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const hz = m => 440 * Math.pow(2, (m - 69 + key) / 12);        // key：国ごとの調
   const BASE = [74, 62, 74, 50];                                   // 火 水 風 土 の居場所
   function build(c) {
     const master = c.createGain(); master.gain.value = .8;
@@ -44,6 +45,9 @@ const RS = (() => {
     heal(o, t) { [62, 69, 74].forEach((m, i) => osc(o, t + i * .07, 'sine', hz(m) * 1.3, .09, .01, .8, hz(m), .06)); },
     draw(o, t) { noise(o, t, .24, .004, .05, 3600, 1.4, 1800); },
     tick(o, t) { noise(o, t, .30, .002, .03, 2400, 2); },
+    clink(o, t) { [88, 95, 103].forEach((m, i) => osc(o, t + i * .012, 'sine', hz(m) * 1.02, .07, .002, .5 - i * .1)); noise(o, t, .16, .002, .07, 2600, 3); osc(o, t, 'sine', 170, .2, .002, .16, 120, .1); },
+    ebb(o, t) { noise(o, t, .34, .30, .5, 1500, .9, 260); osc(o, t, 'sine', hz(62), .08, .05, .8, hz(55), .6); },
+    calmChord(o, t) { pad(o, t, [38, 50, 57, 62, 66, 69], .020, 9); [62, 66, 69, 74, 78].forEach((m, i) => pluck(o, t + .2 + i * .22, m, .07)); },
     join(o, t) { noise(o, t, .12, .002, .04, 1700, 2); [57, 64, 69, 74].forEach((m, i) => pluck(o, t + .05 + i * .06, m, .12)); },
     page(o, t) { pad(o, t, PAD[step++ % PAD.length], .018, 7); pluck(o, t + .15, [74, 77, 81, 69, 72][step % 5], .07); },
     turn(o, t) { pad(o, t, PAD[step++ % PAD.length], .013, 6); },
@@ -51,19 +55,26 @@ const RS = (() => {
     lose(o, t) { [62, 58, 53, 50].forEach((m, i) => osc(o, t + i * .28, 'triangle', hz(m), .13, .01, 1.2)); },
   };
   const now = () => ac.currentTime + .015;
+  // 調べ：火・風・水・土と順に、つぎに向かい合う二つを重ねて。同じ力なら、同じ音が重なる
+  const STEP = .48, TUNE = [[0], [2], [1], [3], [0, 1], [], [2, 3], []];
+  function songTick() {
+    if (!ac || !song || level < 2 || document.hidden) { if (song) song.t = 0; return; } const t = ac.currentTime; if (!song.t) song.t = t + .2;
+    while (song.t < t + .25) { const p = song.f(), q = TUNE[song.n++ % 8]; if (p) for (const e of q) if (p[e] > 0) voice(out, song.t, e, p[e], q.length > 1 ? .22 : .30); song.t += STEP; }
+  }
   const api = {
-    get on() { return on; }, set on(v) { on = v; if (out) out.master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); },
-    wake() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = build(ac); if (!on) out.master.gain.value = 0; } catch (e) { ac = null; } } if (ac && ac.state === 'suspended') ac.resume().catch(() => { }); },
-    seat(e, n, d = 0) { if (ac && on) voice(out, now() + d, e, n); },
+    get level() { return level; }, set level(v) { level = v; if (out) out.master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .05); },
+    key(k) { key = k; }, loop(f) { if (song) clearInterval(song.id); song = f ? { f, n: 0, t: 0, id: setInterval(songTick, 90) } : null; },
+    wake() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = build(ac); if (!level) out.master.gain.value = 0; } catch (e) { ac = null; } } if (ac && ac.state === 'suspended') ac.resume().catch(() => { }); },
+    seat(e, n, d = 0) { if (ac && level) voice(out, now() + d, e, n); },
     // 混沌のうなり：left が小さいほど、揺れが遅い
     hum(left) {
       if (!ac) return; const t = ac.currentTime;
       if (left == null) { if (drone) { const d = drone; drone = null; d.g.gain.setTargetAtTime(0, t, .5); setTimeout(() => d.x.forEach(x => x.stop()), 3000); } return; }
-      if (!drone) { const g = ac.createGain(), fl = ac.createBiquadFilter(); g.gain.value = 0; fl.type = 'lowpass'; fl.frequency.value = 480; const x = [55, 110, 110, 220, 220].map((f, i) => { const x = ac.createOscillator(), y = ac.createGain(); x.type = i ? 'triangle' : 'sine'; x.frequency.value = f; y.gain.value = [.5, .34, .34, .10, .10][i]; x.connect(y); y.connect(fl); x.start(); return x; }); fl.connect(g); g.connect(out.in); drone = { g, x }; }
-      const b = left <= 0 ? 0 : .7 + Math.min(9, left * .17); drone.x[2].frequency.setTargetAtTime(110 + b, t, .18); drone.x[4].frequency.setTargetAtTime(220 + b * 2, t, .18); drone.g.gain.setTargetAtTime(left <= 0 ? .012 : .050, t, .6);
+      if (!drone) { const g = ac.createGain(), fl = ac.createBiquadFilter(); g.gain.value = 0; fl.type = 'lowpass'; fl.frequency.value = 480; const kf = Math.pow(2, key / 12), x = [55, 110, 110, 220, 220].map((f, i) => { const x = ac.createOscillator(), y = ac.createGain(); x.type = i ? 'triangle' : 'sine'; x.frequency.value = f * kf; y.gain.value = [.5, .34, .34, .10, .10][i]; x.connect(y); y.connect(fl); x.start(); return x; }); fl.connect(g); g.connect(out.in); drone = { g, x, kf }; }
+      const b = left <= 0 ? 0 : .7 + Math.min(9, left * .17); drone.x[2].frequency.setTargetAtTime(110 * drone.kf + b, t, .18); drone.x[4].frequency.setTargetAtTime(220 * drone.kf + b * 2, t, .18); drone.g.gain.setTargetAtTime(left <= 0 ? .012 : .050, t, .6);
     },
     _test: { build, voice, S, hz },
   };
-  for (const k in S) api[k] = (...a) => { if (ac && on) S[k](out, now(), ...a); };
+  for (const k in S) api[k] = (...a) => { if (ac && level) S[k](out, now(), ...a); };
   return api;
 })();
