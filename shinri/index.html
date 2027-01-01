@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>真理の座 対局</title>
+<meta name="claude:search" content="二人対戦カードゲーム「真理の座」をコンピュータと遊ぶページ。火・水・風・土の札を三つの座に重ねて石を育て、相手の石も奪い、4枚目で真理にして座を取る。相手の強さは三段階。深い青緑の卓に、結晶の絵の札が並ぶ。短い対戦カードゲーム、カードバトル。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{--bg:#0c2c34;--deep:#071d23;--ink:#f3f7f5;--dim:#b4cbc9;--mint:#a9eed9;--line:#3a636a;--min:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color-scheme:dark;background:radial-gradient(120% 80% at 50% 42%,#164650,#0c2c34 55%,#06191e);color:var(--ink);font:400 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--min);font-weight:800;line-height:1.25;margin:0;word-break:auto-phrase}p{margin:0}
+button{font:700 16px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:none;border:1px solid var(--mint);border-radius:99px;min-height:48px;padding:8px 24px;cursor:pointer}button.go{background:var(--mint);color:#06262a}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#wall,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#wall{opacity:.5}#fx{z-index:400}
+#table{position:fixed;inset:0;overflow:hidden}
+#bar{position:fixed;z-index:300;left:0;right:0;top:var(--st);height:52px;display:flex;align-items:center;gap:4px;padding:0 10px 0 16px}#bar b{font:800 20px var(--min);margin-right:auto}#bar button{min-height:44px;padding:0 12px;border:0;color:var(--dim);font-size:14px}
+.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);padding:0;border:0;min-height:0;border-radius:calc(var(--cw)*.055);background:none;perspective:900px;transition:transform .42s cubic-bezier(.25,.8,.3,1),opacity .35s;pointer-events:none;will-change:transform}
+.card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .36s;border-radius:inherit;transform:rotateY(180deg)}.card.up .in{transform:none}
+.card img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 9px #0009;-webkit-user-drag:none}.card .b{transform:rotateY(180deg)}
+.card.mine{pointer-events:auto;cursor:grab;touch-action:none}.card.mine.no img{filter:brightness(.42) saturate(.6)}.card.mine.soft img{filter:brightness(.66)}.card.sel img{box-shadow:0 0 0 3px #fff,0 8px 24px #000a}.card.hold{transition:none;cursor:grabbing}.card.won img{box-shadow:0 0 0 3px var(--mint),0 0 26px #a9eed988}.card.lost img{box-shadow:0 0 0 3px #ffb3a0,0 0 22px #ff7a5a66}
+.seat{position:absolute;z-index:200;border-radius:16px;border:2px solid transparent;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.seat.can{border-color:var(--mint);background:#a9eed91c;pointer-events:auto;cursor:pointer}.seat.hot{background:#a9eed93d;border-color:#fff}
+.seat button{min-height:44px;padding:6px 14px;background:var(--mint);color:#06262a;border:0;box-shadow:0 4px 16px #000a;font-size:15px;line-height:1.25;max-width:118%}
+.lab{position:absolute;z-index:150;text-align:center;font-size:14px;line-height:1.4;color:var(--dim);pointer-events:none}.lab b{display:block;color:var(--ink);font-weight:700}.lab.risk b{color:#ffc9a8}
+.cnt{position:absolute;z-index:150;font-size:13px;color:var(--dim);white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
+#msg{position:absolute;z-index:150;left:0;right:0;text-align:center;padding:0 14px;pointer-events:none}#msg b{display:block;font:800 19px/1.35 var(--min);word-break:auto-phrase;text-wrap:balance}#msg span{text-wrap:balance;display:block;font-size:14.5px;line-height:1.45;color:var(--dim);min-height:1.45em}
+#act{position:absolute;z-index:320;left:50%;transform:translateX(-50%);background:var(--mint);color:#06262a;white-space:nowrap}
+.word{position:absolute;z-index:410;font:800 clamp(30px,8vw,52px)/1 var(--min);color:#fff;text-shadow:0 2px 18px #000c,0 0 4px #000;pointer-events:none;animation:wd 1.1s both;white-space:nowrap}.word.big{font-size:clamp(54px,15vw,110px);animation-duration:1.9s;color:#fff8dc}
+@keyframes wd{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}18%{opacity:1;transform:translate(-50%,-50%)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%)}}
+.ov{position:fixed;inset:0;z-index:500;overflow:auto;padding:calc(24px + var(--st)) max(5vw,18px) calc(28px + var(--sb));background:#06191ee6;display:grid;place-items:center}.box{width:100%;max-width:720px}
+#help{background:#06191ef7}#title{background:radial-gradient(110% 70% at 50% 20%,#1b525d,#0c2c34 55%,#06191e)}#title .box{text-align:center}#title h1{font-size:clamp(52px,13vw,92px);line-height:1.05}#title .lead{margin:.8em auto 1.6em;max-width:30em}
+.fan{position:relative;height:clamp(140px,25vh,220px);margin-bottom:clamp(26px,5vh,46px)}.fan img{position:absolute;left:50%;top:10px;height:92%;border-radius:5%/3.6%;box-shadow:0 5px 22px #0009;transform-origin:50% 190%}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}.lv button{border-radius:14px;padding:10px 8px;border-color:var(--line);font-weight:400;font-size:13px;color:var(--dim)}.lv b{display:block;font:800 19px/1.5 var(--min);color:var(--ink)}.lv [aria-pressed=true]{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint);background:#a9eed91f}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.rec{margin-top:16px;font-size:14px;color:var(--dim)}
+#help h2{font-size:30px;margin-bottom:12px}#help h3{font-size:20px;margin:0 0 2px}.how{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px 18px;align-items:start;margin:18px 0}.pl{position:relative;height:160px}.pl img{position:absolute;left:12px;width:72px;border-radius:4px;box-shadow:0 1px 6px #0009}#help ul{padding-left:1.2em;margin:10px 0 22px}#help li{margin:5px 0}
+#end .box{text-align:center}#end h2{font-size:clamp(40px,10vw,68px)}#end dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0}#end dt{font-size:13px;color:var(--dim)}#end dd{margin:0;font:800 30px/1.3 var(--min);color:var(--mint)}
+@media(max-height:640px){.fan{display:none}}
+@media(prefers-reduced-motion:reduce){.card,.card .in{transition-duration:.01s}.word{animation-timing-function:steps(1)}}
+</style></head><body>
+<canvas id="wall"></canvas>
+<main id="table" aria-label="対局の盤"><div id="msg" aria-live="polite"><b></b><span></span></div><button id="act" type="button" hidden></button></main>
+<canvas id="fx"></canvas>
+<div id="bar"><b>真理の座</b><button id="bSnd" type="button"></button><button id="bHelp" type="button">あそびかた</button><button id="bQuit" type="button">中断</button></div>
+<section id="title" class="ov"><div class="box"><div class="fan" id="fan"></div><h1>真理の座</h1>
+<p class="lead">同じ元素を重ねて石を育て、4枚目で真理に。相手の石も奪えます。三つの座のうち、先に二つ取れば勝ちです。</p>
+<div class="lv" id="lv" role="group" aria-label="相手の強さ"></div>
+<div class="row"><button id="bCont" class="go" type="button" hidden>つづきから</button><button id="bNew" class="go" type="button">対局をはじめる</button><button id="bHelp2" type="button">あそびかた</button></div><p class="rec" id="rec"></p></div></section>
+<section id="help" class="ov" hidden><div class="box"><h2>あそびかた</h2><p>手番には座を一つ選び、育てるか消すかをします。終わると札を1枚引き、相手の番です。</p>
+<div class="how"><div class="pl" id="h1"></div><div><h3>育てる（合成）</h3><p>石と同じ元素の札を、好きな枚数だけ重ねます。重ねた人が持ち主になるので、相手の石なら奪えます。石のない座には新しい石を置けます。</p></div>
+<div class="pl" id="h2"></div><div><h3>消す（対消滅）</h3><p>相手の石と同じ枚数の、反対の元素をぶつけます。火と水、風と土が反対です。石もぶつけた札も消えます。</p></div>
+<div class="pl" id="h3"></div><div><h3>真理</h3><p>4枚目を重ねた人が、その座を取ります。先に二つ取れば勝ちです。</p></div>
+<div class="pl" id="h4"></div><div><h3>光・闇・無垢</h3><p>光は、どの元素の代わりにもなります。闇は石を反対の元素に変え、続けて札も出せます。無垢は、次の自分の番まで石を守ります。闇と無垢は枚数に数えません。</p></div></div>
+<h3>操作</h3><ul><li>手札の札を押して選び、光った座を押します。札を座まで運んでも出せます。</li><li>何枚か選んでから座を押すと、まとめて出せます。</li><li>いちばん上の札の、出っぱりのしるしが向いている側が持ち主です。</li></ul>
+<h3>細かなきまり</h3><ul><li>出せる札があるときは、必ず出します。</li><li>出せる札がなければ、手札を相手に見せてから1枚引きます。</li><li>新しい石を置くには、元素の札が1枚は必要です。</li><li>山札が尽き、二人とも出せなくなったら、取った座の数、次に場の石の枚数で決めます。</li></ul>
+<div class="row"><button id="bClose" class="go" type="button">閉じる</button></div></div></section>
+<section id="end" class="ov" hidden><div class="box"><h2 id="eT"></h2><p id="eS"></p><dl id="eD"></dl><div class="row"><button id="bAgain" class="go" type="button">もう一局</button><button id="bSee" type="button">盤を見る</button><button id="bHome" type="button">タイトルへ</button></div></div></section>
+<script src="engine.js"></script><script src="audio.js"></script><script src="game.js"></script>
+</body></html>
