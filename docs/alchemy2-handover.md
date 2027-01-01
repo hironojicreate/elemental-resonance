@@ -25,7 +25,7 @@
 - **錬成の書**は、タイトル画面の「錬成の書（Alchemy）」から遊べる。三幕のデッキ構築ローグライク。チュートリアル（練習の戦闘・27段）と、新しい札に出会ったときの練習（無垢〈足場〉・天秤、各1手番）つき。
 - もとの錬成の書と試しの対局は v1.102.0 で削除した（タイトル・画面・プログラム・試しの対局の CSS）。もとの錬成の書の CSS（`.al-…` の部品）は、いまの錬成の書と重ね札などが使っているので残してある。ブラウザに残っているもとの保存（`genso.al…`・`genso.du…`）は読まれないだけで、消してはいない。
 - 公開：`vercel.json` の設定で、**main だけ**が公開される（`claude/` のブランチは公開されない）。
-- ファイルは `index.html` 一つ（すべてのモードと画像が入っている。約1.3MB）。ほかに `docs/`（錬成の書２の設計メモ・この引継書、サバイバルの `survival-design.md`、鳴り石の `chimestone-design.md`）と `tools/alchemy2/`・`tools/survival/`・`tools/chimestone/`（検証の道具）。
+- ファイルは `index.html` 一つ（すべてのモードと画像が入っている。約1.3MB）。創星譜だけは独立したページ `hoshiumi.html` で、タイトル画面からの入口はまだない（設計は `docs/hoshiumi-design.md`、検証は `tools/hoshiumi/`）。ほかに `docs/`（錬成の書２の設計メモ・この引継書、サバイバルの `survival-design.md`、鳴り石の `chimestone-design.md`）と `tools/alchemy2/`・`tools/survival/`・`tools/chimestone/`（検証の道具）。
 
 > 経緯：v1.85.0 の〈先見の眼〉の作り直し・〈書の栞〉・この引継書の初版・`tools/alchemy2/` は、別のブランチ（`claude/practical-franklin-at5jly`、v1.84.0 から分かれた）で作られ、main に上がらないまま、こちらのブランチで v1.85.0〜v1.92.0 が進んだ。v1.93.0 で、その中身をこちらへ移した（版の番号 v1.85.0 は、こちらでは〈残す〉の置き場の版として使っている）。
 
