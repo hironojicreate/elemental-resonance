@@ -1,0 +1,4 @@
+const { open } = require('./shot.js'); (async () => { await Promise.all([['w', { width: 1280, height: 800 }, 0], ['p', { width: 390, height: 844 }, 1]].map(async ([n, vp, touch]) => { const { pg, err, close } = await open({ vp, touch, calm: 1 });
+ await pg.evaluate(() => { RITSU.hold = 1; }); const H = await pg.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 700) { await pg.evaluate(y => scrollTo(0, y), y); await pg.waitForTimeout(60); }
+ await pg.waitForTimeout(500); const ov = await pg.evaluate(() => { const W = innerWidth, o = []; for (const e of document.querySelectorAll('#plan *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > W + 1) o.push(e.className || e.tagName); } return [document.documentElement.scrollWidth, o.slice(0, 6)]; });
+ const b = await pg.locator('#plan').boundingBox(); await pg.locator('#plan').screenshot({ path: `shots/plan-${n}.png` }); console.log(n, H, ov, err); await close(); })); })();
