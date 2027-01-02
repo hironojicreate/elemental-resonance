@@ -3,10 +3,17 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const stage = $('#stage'), ui = $('#ui'), { cards: C, CALM } = BD;
 const wait = ms => new Promise(r => setTimeout(r, CALM ? Math.min(ms, 20) : ms));
-const SAVE = 'ritsu.v2', KEY_SND = 'ritsu.snd', KEY_REC = 'ritsu.rec';
+// 記録の枠は三つ。枠ごとに、旅(v2)・結末など(rec)・戦いの途中(bt)を分けて持つ。一つ目の枠は、枠ができる前の記録をそのまま使う
+const KEY_SND = 'ritsu.snd', KEY_SLOT = 'ritsu.slot', keyOf = (k, n) => `ritsu.${k}${n > 1 ? '.' + n : ''}`;
+let slot = 1;
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 let G = null, mode = '', wide = false;          // G：旅の記録（一段ごとに保存）
-const REC = { clears: 0, ends: [], depth: 1, seen: {}, ...(load(KEY_REC) || {}) }, saveRec = () => store(KEY_REC, REC);
+const recOf = n => ({ clears: 0, ends: [], depth: 1, seen: {}, ...(load(keyOf('rec', n)) || {}) }), tripOf = n => { const g = load(keyOf('v2', n)); return g && g.ch && !(g.ch === 'pro' && !g.i) ? g : null; };
+const drop = (...ks) => { for (const k of ks) try { localStorage.removeItem(keyOf(k, slot)); } catch (e) { } };
+let REC = null; const saveRec = () => store(keyOf('rec', slot), REC), useSlot = n => { slot = n; REC = recOf(n); store(KEY_SLOT, n); };
+useSlot([1, 2, 3].includes(load(KEY_SLOT)) ? load(KEY_SLOT) : 1);
+const saveTrip = () => { G.at = Date.now(); store(keyOf('v2', slot), G); }, btKey = () => [G.seed, G.ch, G.L, G.i, G.done.length].join();
+const saveBt = () => { const { rnd, ...o } = S; store(keyOf('bt', slot), { key: btKey(), tut, S: o }); saveTrip(); };   // 戦いは一手ごとに保存
 { const s = load(KEY_SND); RS.level = s === false ? 0 : typeof s === 'number' ? s : 2; }
 
 /* ── 部品 ── */
@@ -30,12 +37,12 @@ function setBg(name) {
 }
 function layout() {
   const W = stage.clientWidth, H = stage.clientHeight; wide = W >= 820 && W > H * .95; stage.classList.toggle('wide', wide); let ch;
-  if (mode === 'title') ch = wide ? Math.min((H - 90) / 3.2, (W * .46) / 3 / .714) : Math.min((H - 330) / 3.1, (W - 52) / 3 / .714);
+  if (mode === 'title') ch = wide ? Math.min((H - 90) / 3.2, (W * .46) / 3 / .714) : Math.min((H - 440) / 3.1, (W - 52) / 3 / .714);
   else if (wide) ch = (H - 66) / (3 + .92);
   else ch = Math.min((H - 262) / (3 + .80), (W - 40) / 3 / .714);
   ch = Math.max(74, Math.min(230, ch)); const cw = ch / 1.4, hw = wide ? cw * .92 : Math.min(cw * .84, (W - 50) / 5);
   for (const [k, v] of [['--ch', ch], ['--cw', cw], ['--hw', hw], ['--gap', wide ? 10 : 8]]) stage.style.setProperty(k, v.toFixed(2) + 'px');
-  if (D && $('.hand', ui)) { paintHand(); if (!busy) markHand(); } const b = $('.bw .board', ui); if (b) BD.fit(b); else BD.hide(); BD.fxFit();
+  if (D && $('.hand', ui)) { paintHand(); if (!busy) markHand(); } const b = $('.bw .board', ui); if (b && b.offsetWidth) BD.fit(b); else BD.hide(); BD.fxFit();
   const on = $('#bg i.on'); if (on) { const w = W > H ? 'w' : 't', u = `url(art/${on.dataset.n}-${w}.jpg)`; if (on.dataset.u !== u) { on.style.backgroundImage = u; on.dataset.u = u; } }
 }
 let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); });
@@ -50,19 +57,25 @@ ui.addEventListener('click', e => { const b = e.target.closest('#snd'); if (b) {
 
 /* ── 題 ── */
 let titleRun = 0;
+function slotBtn(n) {
+  const g = tripOf(n), c = recOf(n), t = g && g.at ? new Date(g.at) : null, at = !g ? '' : { pro: 'はじまり', map: '世界図', fin: '空の座', end: '結末' }[g.ch] || LANDS[g.L].n;
+  return `<button type="button" data-n="${n}" aria-pressed="${n === slot}"><i>記録${'一二三'[n - 1]}</i><b>${g ? at : c.clears ? '旅の支度' : '空き'}</b><span>${g ? `鎮めた国 ${g.done.length}／4${g.depth > 1 ? `<br>深さ${g.depth}` : ''}` : c.clears ? `結末 ${c.ends.length}／6` : 'はじめから'}</span>${t ? `<small>${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}</small>` : ''}</button>`;
+}
 function title() {
-  document.documentElement.classList.remove('playing'); RS.key(0); setBg(REC.clears ? 'utsuro-q' : 'utsuro'); const sv = load(SAVE), my = ++titleRun, can = sv && sv.ch && !(sv.ch === 'pro' && !sv.i);
+  document.documentElement.classList.remove('playing'); RS.key(0); setBg(REC.clears ? 'utsuro-q' : 'utsuro'); const sv = tripOf(slot), my = ++titleRun, can = !!sv;
   const ls = REC.ends.length ? REC.ends : ['spark', 'soil', 'heal', 'draw'], us = ['grow', 'even', 'free', 'tune'], sk = us.map((u, i) => ({ u, l: ls[i % ls.length] }));
   let depth = Math.min(REC.depth, 5); const dp = REC.clears ? `<div class="dep"><span>旅の深さ</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" data-d="${n}" ${n > REC.depth ? 'disabled' : ''} aria-pressed="${n === depth}">${n}</button>`).join('')}</div>` : '';
   screen('title', `<div class="ttl"><h1>律合わせ<small>${REC.clears ? `世界を鎮めた旅　${REC.clears}回　／　見つけた結末　${REC.ends.length}／6` : '調律師になって、混沌にのまれた四つの国をめぐる、物語のカードゲーム'}</small></h1>${boardHTML((c, s) => `<div class="cell corner has" ${s}>${ritsu(sk[c])}</div>`, (e, s) => `<div class="cell seat s${e}" ${s}><span class="n"></span><span class="k">${EL[e]}</span></div>`, s => `<div class="cell foe" ${s}><span class="hp">${REC.clears ? 0 : 36}</span></div>`)}
-   <div class="low">${dp}<div class="row">${can ? '<button type="button" class="btn pri" id="cont">つづきから</button>' : ''}<button type="button" class="btn ${can ? '' : 'pri'}" id="new">${can ? 'はじめから' : REC.clears ? '旅に出る' : '物語をはじめる'}</button>${sndBtn()}</div></div></div>`, 'title');
+   <div class="low"><div class="slots" role="group" aria-label="記録の枠">${[1, 2, 3].map(slotBtn).join('')}</div>${dp}<div class="row">${can ? '<button type="button" class="btn pri" id="cont">つづきから</button>' : ''}<button type="button" class="btn ${can ? '' : 'pri'}" id="new">${can ? 'はじめから' : REC.clears ? '旅に出る' : '物語をはじめる'}</button>${can || REC.clears ? '<button type="button" class="lnk" id="del">消す</button>' : ''}${sndBtn()}</div></div></div>`, 'title');
   bind(); C.x.E = 0; C.x.L = REC.clears ? 2 : 7; C.x.A = .5;
   const show = p => p.forEach((v, e) => { BD.to(e, { L: v }, 1500, 'io'); $(`.s${e} .n`, ui).textContent = v; });
   const seq = [[6, 6, 3, 5], [4, 9, 6, 6], [6, 6, 8, 2], [9, 4, 5, 7]]; let i = 0; show(seq[0]);
   (async () => { while (my === titleRun && mode === 'title') { await new Promise(r => setTimeout(r, 3600)); if (my !== titleRun || mode !== 'title') return; show(seq[++i % 4]); } })();
   if (dp) $('.dep', ui).onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { depth = +b.dataset.d; $$('.dep button', ui).forEach(x => x.setAttribute('aria-pressed', x === b)); RS.wake(); RS.tick(); } };
-  $('#new').onclick = () => { RS.wake(); if (!can) return newTrip(depth); const d = modal(`<div style="text-align:center"><h2>はじめから旅に出ますか</h2><p>いまの旅の記録は消えます。${REC.clears ? '見つけた結末は残ります。' : ''}</p><div class="row"><button type="button" class="btn pri" id="yes">はじめから</button><button type="button" class="btn" id="no">やめる</button></div></div>`); $('#yes', d).onclick = () => { d.remove(); newTrip(depth); }; $('#no', d).onclick = () => d.remove(); };
-  if (can) $('#cont').onclick = () => { RS.wake(); G = sv; TRIP.fixIds(G.deck); show1(); };
+  $('#new').onclick = () => { RS.wake(); if (!can) return newTrip(depth); const d = modal(`<div style="text-align:center"><h2>はじめから旅に出ますか</h2><p>記録${'一二三'[slot - 1]}の、いまの旅は消えます。別の枠を選べば、残したまま始められます。${REC.clears ? '見つけた結末は残ります。' : ''}</p><div class="row"><button type="button" class="btn pri" id="yes">はじめから</button><button type="button" class="btn" id="no">やめる</button></div></div>`); $('#yes', d).onclick = () => { d.remove(); newTrip(depth); }; $('#no', d).onclick = () => d.remove(); };
+  $('.slots', ui).onclick = e => { const b = e.target.closest('button'); if (!b || +b.dataset.n === slot) return; RS.wake(); RS.tick(); useSlot(+b.dataset.n); title(); $(`.slots [data-n="${slot}"]`, ui).focus({ preventScroll: true }); };
+  if ($('#del')) $('#del').onclick = () => { const d = modal(`<div style="text-align:center"><h2>記録${'一二三'[slot - 1]}を消しますか</h2><p>旅の途中も、見つけた結末も消えて、空きに戻ります。ほかの二つの記録は、そのまま残ります。</p><div class="row"><button type="button" class="btn" id="yes">消す</button><button type="button" class="btn pri" id="no">やめる</button></div></div>`); $('#yes', d).onclick = () => { drop('v2', 'rec', 'bt'); useSlot(slot); title(); }; $('#no', d).onclick = () => d.remove(); };
+  if (can) $('#cont').onclick = () => { RS.wake(); G = sv; TRIP.fixIds(G.deck); const bt = load(keyOf('bt', slot)); show1(bt && bt.S && bt.key === btKey() ? bt : null); };
 }
 
 /* ── 旅 ── 章（はじまり・国・世界図・空の座・おわり）と、その中の段 */
@@ -75,10 +88,10 @@ function adv() {
   G.i++; if (G.i < stepsOf(G).length) return;
   if (G.ch === 'pro') G.first ? enter('land', 0) : enter('map'); else if (G.ch === 'land') { G.done.push(G.L); enter('map'); } else if (G.ch === 'fin') enter('end'); else G.i--;
 }
-function show1() {
-  titleRun++; store(SAVE, G); document.documentElement.classList.add('playing'); scrollTo(0, 0); const s = cur(); setBg(s.bg); RS.key(G.ch === 'land' ? [0, -4, 3, -2][G.L] : 0);
+function show1(bt) {
+  titleRun++; saveTrip(); if (!bt) drop('bt'); document.documentElement.classList.add('playing'); scrollTo(0, 0); const s = cur(); setBg(s.bg); RS.key(G.ch === 'land' ? [0, -4, 3, -2][G.L] : 0);
   const nx = stepsOf(G)[G.i + 1]; if (nx && nx.bg !== s.bg) new Image().src = `art/${nx.bg}-${stage.clientWidth > stage.clientHeight ? 'w' : 't'}.jpg`;
-  ({ scene, battle, pick, prep, join, fork, map, credit })[s.k](s);
+  ({ scene, battle, pick, prep, join, fork, map, credit })[s.k](s, bt);
 }
 const next = () => { adv(); show1(); };
 const gain = g => { if (!g) return; if (g.u && !G.ups.includes(g.u)) G.ups.push(g.u); if (g.l && !G.lows.includes(g.l)) G.lows.push(g.l); };
@@ -176,8 +189,8 @@ const TUT = [
   { t: 'まんなかを、上から下へ指で払います。火2×水2で、4 鎮まります', ok: a => a.k === 'free' && a.a === 0, sweep: 0 },
 ];
 const KT = ['縦', '横'];
-function battle(st) {
-  const b1 = G.first && G.L === 0 && st.b === 0 && G.ch === 'land'; D = null; B = { key: b1 ? 'b1' : '', b: st.b, title: titleOf(st.b), foes: foesOf(st.b), fixed: b1, tut: b1, lord: st.b === 2 || st.b === 'fin', done: st.b === 'fin' ? '世界の音が、合った' : st.b === 'wild' ? '荒ぶる混沌が、しずまった' : LANDS[G.L].done[st.b] }; S = RT.start({ deck: G.deck, foes: B.foes, skills: G.sk, hp: G.hp, maxHp: G.max, fixed: B.fixed }); hist = []; sel = null; tip = null; warn = false; busy = true; tut = B.tut ? 0 : -1;
+function battle(st, bt) {
+  const b1 = G.first && G.L === 0 && st.b === 0 && G.ch === 'land'; D = null; B = { key: b1 ? 'b1' : '', b: st.b, title: titleOf(st.b), foes: foesOf(st.b), fixed: b1, tut: b1, lord: st.b === 2 || st.b === 'fin', done: st.b === 'fin' ? '世界の音が、合った' : st.b === 'wild' ? '荒ぶる混沌が、しずまった' : LANDS[G.L].done[st.b] }; S = RT.start({ deck: G.deck, foes: B.foes, skills: G.sk, hp: G.hp, maxHp: G.max, fixed: B.fixed }); hist = []; sel = null; tip = null; warn = false; busy = true; tut = B.tut ? 0 : -1; if (bt) { S = { ...bt.S, rnd: Math.random }; tut = bt.tut; }
   screen('battle', `<div class="bt"><div class="top"><div class="tools">${sndBtn()}<button type="button" id="help">あそびかた</button></div><div class="vessel"><span>器</span><b id="hp"></b><em id="hpd"></em><u><i></i><s></s></u></div><div class="queue"><span>次<i>の混沌</i></span><div class="qs"></div></div></div>
    <div class="say" role="status"></div>
    ${boardHTML((c, s) => `<div class="cell corner ${S.sk[c] ? 'has' : ''}" data-c="${c}" ${s}>${S.sk[c] ? ritsu(S.sk[c]) : CORNER[c]}</div>`, (e, s) => `<div class="cell seat s${e}" data-e="${e}" ${s}><span class="n">0</span><span class="k">${EL[e]}</span><span class="t"></span><em class="pv"></em></div>`, s => `<div class="cell foe" ${s}><span class="nm"></span><span class="tr"></span><span class="hp"></span><span class="lb">乱れ</span></div><div class="atk off"></div>`)}
@@ -185,7 +198,7 @@ function battle(st) {
    <div class="acts"><button type="button" class="btn" id="undo">一手戻す</button><div class="plays"></div><button type="button" class="btn" id="end">手番を終える</button></div></div>`, 'fight');
   bind(); D = { p: [0, 0, 0, 0], hand: [], q: S.q.slice(), fresh: false }; for (const k of [0, 1, 2, 3]) C[k].L = 0;
   hands(); setFoe(S.q[0], true); paint(); RS.turn();
-  (async () => { big(B.title, true); await wait(900); const F = []; RT.beginTurn(S, F); await run(F); if (mode !== 'battle') return; busy = false; trTip(); paint(); RS.loop(() => mode === 'battle' && S && !S.over ? D.p : null); })();
+  (async () => { big(B.title, true); await wait(900); if (!bt) { const F = []; RT.beginTurn(S, F); await run(F); } if (mode !== 'battle') return; busy = false; trTip(); paint(); RS.loop(() => mode === 'battle' && S && !S.over ? D.p : null); })();
 }
 function big(t, small) { const d = document.createElement('div'); d.className = 'big' + (small ? ' s' : ''); d.textContent = t; stage.append(d); setTimeout(() => d.remove(), small ? 1000 : 1500); }
 function pop(x, y, t, col) { const d = document.createElement('div'); d.className = 'pop'; d.textContent = t; d.style.cssText = `left:${x}px;top:${y}px;${col || ''}`; stage.append(d); setTimeout(() => d.remove(), 1000); }
@@ -218,7 +231,7 @@ function paint() {
   $('.qs', ui).innerHTML = S.q.slice(1, 4).map(q => `<div class="q${q.lord ? ' lord' : ''}" style="background-image:url(art/x${q.e}.jpg)" title="${q.name}">${q.hp}<small>${EL[q.e]} ${q.atk}</small>${traits(q).length ? '<i></i>' : ''}</div>`).join('') || '<span>これで最後</span>';
   corners(); atkPill(); preview(null);
   $('.plays', ui).innerHTML = `手数 ${Array.from({ length: Math.max(S.base, S.plays) }, (_, i) => `<i class="${i < S.plays ? '' : 'u'}"></i>`).join('')}`;
-  $('#undo').disabled = !hist.length || busy;
+  $('#undo').disabled = !hist.length || busy; if (!busy && !S.over) saveBt();
   say();
 }
 const LEFT = [[0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right']];
@@ -339,11 +352,12 @@ async function endTurn() {
 function finish() {
   RS.loop(null); const win = S.over === 1, lord = B.b === 2, fin = B.b === 'fin'; say(''); G.st.turn += S.turn; G.st.calm += S.calm; G.st.ring += S.st.ring; if (win) RS.win(); else { RS.lose(); G.broke++; }
   const before = Math.max(0, S.hp), m0 = G.max, heal = win ? lord ? m0 + TRIP.P.grow : Math.min(m0, before + TRIP.P.heal) : 0, back = Math.max(G.hp, Math.ceil(m0 * .7));
+  if (win) { if (lord) G.max += TRIP.P.grow; G.hp = fin ? G.max : heal; adv(); } else G.hp = back; drop('bt'); saveTrip();   // 結果は、釦を待たずに保存
   setTimeout(() => { if (mode !== 'battle') return; const d = modal(`<div style="text-align:center"><h2>${win ? B.done : '器が、砕けた'}</h2><p style="margin:0 auto;max-width:28em">${win ? `${S.turn}手番。${S.calm}体の混沌のうち、${S.tune}体を調律しました。${fin ? '' : lord ? `器が満ち、ひとまわり大きくなりました（${heal}）。` : heal > before ? `器が${heal - before}癒えます。` : ''}` : `欠けらを集めて、この戦いの始めからやり直せます。器は${back}に直ります。`}</p><div class="row"><button type="button" class="btn pri" id="nx">${win ? '先へ進む' : 'もう一度挑む'}</button>${win ? '' : `${B.key === 'b1' ? '' : '<button type="button" class="btn" id="re">律を組み直す</button>'}<button type="button" class="btn" id="ttl">タイトルへ</button>`}</div></div>`);
-    $('#nx').onclick = () => { d.remove(); if (win) { if (lord) G.max += TRIP.P.grow; G.hp = fin ? G.max : heal; next(); } else { G.hp = back; show1(); } };
-    if (!win) { if ($('#re')) $('#re').onclick = () => { d.remove(); G.hp = back; G.i--; show1(); }; $('#ttl').onclick = () => { d.remove(); G.hp = back; store(SAVE, G); title(); }; } $('#nx').focus({ preventScroll: true }); }, CALM ? 30 : 700);
+    $('#nx').onclick = () => { d.remove(); show1(); };
+    if (!win) { if ($('#re')) $('#re').onclick = () => { d.remove(); G.i--; show1(); }; $('#ttl').onclick = () => { d.remove(); title(); }; } $('#nx').focus({ preventScroll: true }); }, CALM ? 30 : 700);
 }
-function help() { const d = modal(`<div><h2>あそびかた</h2><ul><li><b>重ねる（合成）</b>手札を同じ元素の座に重ねると、力が足されます。9で真理。一手番に三枚まで。</li><li><b>払う（対消滅）</b>向かい合う座どうしをぶつけると、力のかけ算だけ混沌の乱れが鎮まります。縦と横、それぞれ一手番に一度。</li><li><b>調律</b>乱れをぴったり0にすると、攻められる前に、もう一手番まるごと動けます。手札は5枚まで、手数は3に戻り、縦と横の払いも、四隅の律も、もう一度使えます。余らせて鎮めたときは、残りの手数だけで続けます。</li><li><b>攻め</b>手番の終わりに残った混沌が攻めてきます。反対の元素の座が受け止め、余りが器を傷つけます。現れたばかりの混沌は攻めません。</li><li><b>律</b>四隅の技。条件がそろうと、ひとりでに鳴ります。一手番に一度ずつ。</li><li><b>混沌の性質</b>${TR.map(t => `〈${TRAIT[t].t}〉${t === 'shell' ? '数字' : ''}${TRAIT[t].d}。`).join('<br>')}</li></ul><div class="row"><button type="button" class="btn pri" id="cl">閉じる</button><button type="button" class="btn" id="qt">タイトルへ</button></div></div>`); $('#cl', d).onclick = () => d.remove(); $('#qt', d).onclick = () => { d.remove(); mode = ''; busy = false; RS.loop(null); title(); }; }
+function help() { const d = modal(`<div><h2>あそびかた</h2><ul><li><b>重ねる（合成）</b>手札を同じ元素の座に重ねると、力が足されます。9で真理。一手番に三枚まで。</li><li><b>払う（対消滅）</b>向かい合う座どうしをぶつけると、力のかけ算だけ混沌の乱れが鎮まります。縦と横、それぞれ一手番に一度。</li><li><b>調律</b>乱れをぴったり0にすると、攻められる前に、もう一手番まるごと動けます。手札は5枚まで、手数は3に戻り、縦と横の払いも、四隅の律も、もう一度使えます。余らせて鎮めたときは、残りの手数だけで続けます。</li><li><b>攻め</b>手番の終わりに残った混沌が攻めてきます。反対の元素の座が受け止め、余りが器を傷つけます。現れたばかりの混沌は攻めません。</li><li><b>律</b>四隅の技。条件がそろうと、ひとりでに鳴ります。一手番に一度ずつ。</li><li><b>混沌の性質</b>${TR.map(t => `〈${TRAIT[t].t}〉${t === 'shell' ? '数字' : ''}${TRAIT[t].d}。`).join('<br>')}</li><li><b>記録</b>旅は一手ごとに、いまの枠（記録${'一二三'[slot - 1]}）へ自動で保存されます。</li></ul><div class="row"><button type="button" class="btn pri" id="cl">閉じる</button><button type="button" class="btn" id="qt">タイトルへ</button></div></div>`); $('#cl', d).onclick = () => d.remove(); $('#qt', d).onclick = () => { d.remove(); mode = ''; busy = false; RS.loop(null); title(); }; }
 ui.addEventListener('click', e => { if (mode !== 'battle') return; const t = e.target; if (t.closest('#help')) return help(); if (busy) return; const w = t.closest('.sweep button'); if (w) return sweep(+w.dataset.a); if (t.closest('#end')) return endTurn(); if (t.closest('#undo') && hist.length) { const h = hist.pop(); S = h.S; tut = h.tut; C.x.s = 1; setFoe(S.q[0]); sel = null; clearCan(); warn = false; tip = null; RS.tick(); return paint(); }
   const c = t.closest('.hand .card'); if (c && e.detail === 0) tapCard(+c.dataset.id); });
 function tapCard(id) {
@@ -399,11 +413,11 @@ function map(s) {
 
 /* ── おわり ── */
 function credit() {
-  RS.win(); const s = G.st, l = G.last || 'spark'; if (!G.counted) { G.counted = 1; REC.clears++; if (!REC.ends.includes(l)) REC.ends.push(l); REC.depth = Math.max(REC.depth, Math.min(5, G.depth + 1)); saveRec(); store(SAVE, G); }
+  RS.win(); const s = G.st, l = G.last || 'spark'; if (!G.counted) { G.counted = 1; REC.clears++; if (!REC.ends.includes(l)) REC.ends.push(l); REC.depth = Math.max(REC.depth, Math.min(5, G.depth + 1)); saveRec(); saveTrip(); }
   screen('credit', `<div class="sheet"><div><h2>律合わせ</h2><p>結末「${STORY.ends[l].n}」　${REC.ends.length}／6</p><div class="ends">${Object.keys(SHIMO).map(k => REC.ends.includes(k) ? `<div class="end${k === l ? ' now' : ''}">${ritsu({ u: 'tune', l: k })}<small>${STORY.ends[k].n}</small></div>` : `<div class="end non"><span>調律すれば、</span><small>まだ見ぬ結末</small></div>`).join('')}</div>
    <div class="stats"><span><b>${s.tune}／${s.calm}</b>調律した混沌</span><span><b>${s.big}</b>いちばん大きな払い</span><span><b>${s.turn}</b>手番</span><span><b>${G.broke}</b>砕けた器</span></div><p>${G.depth < 5 ? `次の旅は、深さ${G.depth + 1}まで選べます。混沌が、すこし強くなります。` : 'いちばん深い旅を、鎮めました。'}はじめに訪れる国も選べます。</p><div class="row"><button type="button" class="btn pri" id="ttl">タイトルへ</button></div></div></div>`, 'veil');
-  $('#ttl').onclick = () => { try { localStorage.removeItem(SAVE); } catch (e) { } title(); };
+  $('#ttl').onclick = () => { drop('v2', 'bt'); title(); };
 }
-window.RITSU = { get S() { return S; }, get G() { return G; }, set G(v) { G = v; }, get REC() { return REC; }, get busy() { return busy; }, get mode() { return mode; }, cur, show1, enter, title, newTrip, ritsu, useCard, sweep, endTurn };
+window.RITSU = { get S() { return S; }, get G() { return G; }, set G(v) { G = v; }, get REC() { return REC; }, get slot() { return slot; }, get busy() { return busy; }, get mode() { return mode; }, cur, show1, enter, title, newTrip, ritsu, useCard, sweep, endTurn };
 title();
 }
