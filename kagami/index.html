@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>鏡渡り</title>
+<meta name="claude:search" content="元素のカードゲーム「鏡渡り」。手札の一枚を指で敵の札の陣へ走らせ、同じ元素は吸って育て、反対の元素は打ち消して渡りきる、一人用のローグライク。十二の戦いを越え、最後は自分の札すべての反対が並ぶ鏡の自分と戦う。チュートリアル、途中からの再開、旅の記録つき。白と黒の鏡の世界に、四元素の鮮やかな長方形カードが並ぶ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if (/\/kagami$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search);</script><!-- 末尾の / がないと、絵や音のファイルが見つからない -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="sky" aria-hidden="true"></div>
+<main id="app">
+ <header><span id="hpbox">器<b id="hp"></b><span class="trk"><span id="hpbar"></span></span></span><span id="where"></span><button type="button" id="menu" aria-label="メニュー"><span></span><span></span></button></header>
+ <div id="trip" role="img" aria-label=""></div>
+ <div id="more" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+ <div id="field"><svg id="trail" aria-hidden="true"></svg><div id="why" role="status"></div><div id="banner" aria-hidden="true"></div></div>
+ <div id="near"><div id="line" role="status"></div><div id="hand"></div>
+  <div id="acts"><div id="sp"></div><button type="button" id="undo">一手戻す</button><button type="button" id="end">手番を終える</button></div></div>
+</main>
+<aside id="left"></aside><aside id="right"><h2>きまり</h2><ul><li><b>同じ元素</b>は、自分の力以下なら吸って足す</li><li><b>反対の元素</b>（火と水、風と土）は、引き算</li><li>それ以外は<b>壁</b>。先にほかの札で崩す</li><li>手番の終わりに、<b>手前の列</b>の力だけ器が減る</li><li>始めより<b>育って</b>終えた札は、ずっと強くなる</li></ul></aside>
+<section id="over" role="dialog" aria-modal="true" hidden></section>
+<section id="title"></section>
+<script src="engine.js"></script><script src="audio.js"></script><script src="lessons.js"></script><script src="game.js"></script>
+</body></html>
