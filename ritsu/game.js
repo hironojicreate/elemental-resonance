@@ -51,7 +51,7 @@ ui.addEventListener('click', e => { const b = e.target.closest('#snd'); if (b) {
 /* ── 題 ── */
 let titleRun = 0;
 function title() {
-  document.documentElement.classList.remove('playing'); RS.hum(null); RS.key(0); setBg(REC.clears ? 'utsuro-q' : 'utsuro'); const sv = load(SAVE), my = ++titleRun, can = sv && sv.ch && !(sv.ch === 'pro' && !sv.i);
+  document.documentElement.classList.remove('playing'); RS.key(0); setBg(REC.clears ? 'utsuro-q' : 'utsuro'); const sv = load(SAVE), my = ++titleRun, can = sv && sv.ch && !(sv.ch === 'pro' && !sv.i);
   const ls = REC.ends.length ? REC.ends : ['spark', 'soil', 'heal', 'draw'], us = ['grow', 'even', 'free', 'tune'], sk = us.map((u, i) => ({ u, l: ls[i % ls.length] }));
   let depth = Math.min(REC.depth, 5); const dp = REC.clears ? `<div class="dep"><span>旅の深さ</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" data-d="${n}" ${n > REC.depth ? 'disabled' : ''} aria-pressed="${n === depth}">${n}</button>`).join('')}</div>` : '';
   screen('title', `<div class="ttl"><h1>律合わせ<small>${REC.clears ? `世界を鎮めた旅　${REC.clears}回　／　見つけた結末　${REC.ends.length}／6` : '調律師になって、混沌にのまれた四つの国をめぐる、物語のカードゲーム'}</small></h1>${boardHTML((c, s) => `<div class="cell corner has" ${s}>${ritsu(sk[c])}</div>`, (e, s) => `<div class="cell seat s${e}" ${s}><span class="n"></span><span class="k">${EL[e]}</span></div>`, s => `<div class="cell foe" ${s}><span class="hp">${REC.clears ? 0 : 36}</span></div>`)}
@@ -85,7 +85,7 @@ const gain = g => { if (!g) return; if (g.u && !G.ups.includes(g.u)) G.ups.push(
 
 /* ── 物語 ── */
 function scene(s) {
-  RS.hum(null); const n = s.t.length, g = s.give;
+  const n = s.t.length, g = s.give;
   const half = s.full ? `<div class="give">${ritsu(s.full)}</div>` : g ? `<div class="give">${g.l ? `<div class="half f-${g.l}">${SHIMO[g.l].t}</div>` : ''}${g.u ? `<div class="half kami${g.l ? '' : ' nolow'}" style="font-family:'Yuji Syuku',serif">${KAMI[g.u].t}</div>` : ''}</div>` : '';
   screen('scene', `<div class="story${half ? ' hg' : ''}">${half}<div class="v">${s.t.map((t, i) => `<p style="--i:${i}">${t}</p>`).join('')}</div>${s.place ? `<div class="place">${s.place}</div>` : ''}<div class="nav"><button type="button" class="btn pri" id="nx">次へ</button><button type="button" class="lnk" id="skip">物語をとばす</button></div></div>`);
   if (s.bg.endsWith('-q') && G.ch === 'land') RS.calmChord(); else RS.page(); const t0 = performance.now(), st = $('.story', ui); let left = false;
@@ -96,7 +96,7 @@ function scene(s) {
 
 /* ── 札を選ぶ ── */
 function pick(s) {
-  RS.hum(null); RS.page(); const cs = s.s ? TRIP.SPECIAL() : TRIP.picks(landK(), s.j, seedOf(), G.deck);
+  RS.page(); const cs = s.s ? TRIP.SPECIAL() : TRIP.picks(landK(), s.j, seedOf(), G.deck);
   const tx = c => c.k !== 'el' ? `<strong>${SP[c.k].k}〈${SP[c.k].n}〉</strong><strong class="b">${SP[c.k].t}</strong>${SP[c.k].d}` : c.e2 != null ? `<strong>${cardName(c)}</strong>${(c.e ^ 1) === c.e2 ? '向かい合う二つの座に重なる。一手で、払う用意がととのう。' : '二つの座に重なる。同じ手数で、縦と横の両方が育つ。'}` : `<strong>${cardName(c)}</strong>一手で${c.n}育つ、大きな${EL[c.e]}の札。`;
   screen('pick', `<div class="sheet"><div><h2>${s.h}</h2><p>${s.p}</p><div class="opts">${cs.map((c, i) => `<button type="button" data-i="${i}"><span class="${cardCls(c)}">${cardIn(c)}</span>${tx(c)}</button>`).join('')}</div><div class="row"><button type="button" class="btn" id="dk">山札を見る（${G.deck.length}枚）</button>${s.s ? '' : '<button type="button" class="btn" id="no">受けとらない</button>'}</div></div></div>`, 'veil');
   let done = false; $('.opts', ui).onclick = e => { const b = e.target.closest('button'); if (!b || done) return; done = true; RS.join(); G.deck.push(cs[+b.dataset.i]); b.classList.add('got'); setTimeout(next, CALM ? 10 : 520); };
@@ -107,7 +107,7 @@ function deckView() { const sum = [0, 0, 0, 0]; for (const c of G.deck) if (c.k 
 
 /* ── 分かれ道 ── 休む・みがく（手放す）・荒ぶる混沌に挑む、のどれか */
 function fork() {
-  RS.hum(null); RS.page(); const alt = (G.seed + landK()) % 2, w = TRIP.wild(G.L, landK(), seedOf(), G.depth)[0], heal = Math.min(G.max - G.hp, Math.round(G.max * .5));
+  RS.page(); const alt = (G.seed + landK()) % 2, w = TRIP.wild(G.L, landK(), seedOf(), G.depth)[0], heal = Math.min(G.max - G.hp, Math.round(G.max * .5));
   const O = [{ a: 'e19', b: '泉', h: '泉で休む', d: `器を${Math.round(G.max * .5)}癒やす。いまは${G.hp}／${G.max}${heal ? '' : '。満ちている'}。` },
     alt ? { a: 'e37', b: '放', h: '札を手放す', d: '山札から、二枚まで外す。残した札が、手に来やすくなる。' } : { a: 'e29', b: '磨', h: '札をみがく', d: '元素の札を二枚、力を1ずつ上げる。' },
     { a: 'x' + w.e, b: w.hp, h: '荒ぶる混沌に挑む', d: `${EL[w.e]}の攻め${w.atk}、${traits(w).map(t => trName(t, w)).join('・')}。鎮めれば、光・闇・無垢から一枚。` }];
@@ -123,7 +123,7 @@ function deckPick(drop) {
 
 /* ── 句を合わせる（はじめの一度だけ） ── */
 function join(s) {
-  RS.hum(null); const f = { u: 'grow', l: 'spark' };
+  const f = { u: 'grow', l: 'spark' };
   screen('join', `<div class="sheet"><div><h2>${s.h}</h2><p>${s.p}</p><div class="joinbox"><div class="half kami" style="font-family:'Yuji Syuku',serif">${KAMI[f.u].t}</div><div class="half shimoh f-${f.l}">${SHIMO[f.l].t}</div></div><div class="row"><button type="button" class="btn pri" id="jn">句を合わせる</button></div></div></div>`, 'veil'); RS.page();
   const box = $('.joinbox', ui), a = $('.kami', box), b = $('.shimoh', box); let joined = false;
   const go = async () => { if (joined) return; joined = true; b.style.transition = ''; const gap = a.getBoundingClientRect().left - b.getBoundingClientRect().right + (parseFloat(b.dataset.dx) || 0); b.style.transform = `translateX(${gap / 2}px)`; a.style.transform = `translateX(${-gap / 2}px)`; await wait(330); RS.join(); const r = box.getBoundingClientRect(), t = stage.getBoundingClientRect(), x = r.left + r.width / 2 - t.left, y = r.top + r.height / 2 - t.top; BD.burst(x, y, 46, [4, 0], 380); BD.ring(x, y, 190); box.innerHTML = ritsu(f); $('#jn').style.visibility = 'hidden'; $('h2', ui).textContent = `${KAMI[f.u].t}${SHIMO[f.l].t}`; $('p', ui).textContent = `${KAMI[f.u].d}、${SHIMO[f.l].d(RT.power(f))}。`; await wait(1900); if (mode === 'join') next(); };
@@ -135,7 +135,7 @@ function join(s) {
 const foesOf = b => b === 'fin' ? TRIP.finale(G.depth) : b === 'wild' ? TRIP.wild(G.L, landK(), seedOf(), G.depth) : TRIP.foes(G.L, landK(), b, seedOf(), G.depth, G.first && G.L === 0);
 const titleOf = b => b === 'fin' ? '空の座' : b === 'wild' ? '荒ぶる混沌' : b === 2 ? LORD[G.L].name : LANDS[G.L].b[b];
 function prep(s) {
-  RS.hum(null); RS.page(); const F = foesOf(s.b), fin = s.b === 'fin', slot = [0, 1, 2, 3].map(c => G.sk[c] ? { ...G.sk[c] } : { u: null, l: null });
+  RS.page(1); const F = foesOf(s.b), fin = s.b === 'fin', slot = [0, 1, 2, 3].map(c => G.sk[c] ? { ...G.sk[c] } : { u: null, l: null });
   const at = (k, v) => slot.findIndex(x => x[k] === v), whole = c => slot[c].u && slot[c].l, unU = () => G.ups.filter(u => at('u', u) < 0), unL = () => G.lows.filter(l => at('l', l) < 0);
   let sel = null, hold = null;                                       // sel：選んだ隅（数）か、選んだ句（{k,v}）。hold：はじめての律
   if (s.hold && !slot.some(x => x.u)) hold = { u: 'grow', l: 'spark' };
@@ -198,7 +198,7 @@ async function again() {
 }
 function setTip(key, t) { if (REC.seen[key]) return false; REC.seen[key] = 1; saveRec(); tip = t; return true; }
 function trTip() { const f = RT.foe(S); if (f) for (const t of traits(f)) if (setTip('tr_' + t, `〈${trName(t, f)}〉${trText(t, f)}`)) return; }
-function setFoe(f, first) { if (!f) return; const x = $('.foe', ui); $('.nm', x).textContent = f.name; $('.hp', x).textContent = f.hp; $('.lb', x).textContent = `${EL[f.e]}の乱れ`; $('.tr', x).innerHTML = traits(f).map(t => `<span>${trName(t, f)}</span>`).join('<i>・</i>'); x.classList.toggle('lord', !!f.lord); C.x.E = f.e; C.x.A = f.lord ? .9 : .45; C.x.a = 1; D.f = f; if (first) C.x.L = lvOf(f); BD.paintFlat(); RS.hum(f.hp); }
+function setFoe(f, first) { if (!f) return; const x = $('.foe', ui); $('.nm', x).textContent = f.name; $('.hp', x).textContent = f.hp; $('.lb', x).textContent = `${EL[f.e]}の乱れ`; $('.tr', x).innerHTML = traits(f).map(t => `<span>${trName(t, f)}</span>`).join('<i>・</i>'); x.classList.toggle('lord', !!f.lord); C.x.E = f.e; C.x.A = f.lord ? .9 : .45; C.x.a = 1; D.f = f; if (first) C.x.L = lvOf(f); BD.paintFlat(); }
 const lvOf = f => 2 + 6.4 * Math.max(0, f.hp) / f.hp0;
 const num = (e, v) => { const n = $(`.s${e} .n`, ui); n.textContent = v; n.classList.toggle('z', v === 0); $(`.s${e} .t`, ui).textContent = TIER[RT.tier(v)]; D.p[e] = v; };
 function paintHand() {
@@ -265,10 +265,10 @@ async function run(F, from) {
       case 'veil': C[v.e].V = 0; RS.veil(); await BD.to(v.e, { V: 1 }, 380); break;
       case 'kept': { const [x, y] = seatAt(v.e); BD.to(v.e, { V: 0 }, 420); BD.ring(x, y, BD.m.ch * .7); pop(x, y, '守られた'); RS.veil(); await wait(260); break; }
       case 'free': await sweepShow(v); break;
-      case 'hit': { const [x, y] = mid(); const el = $('.foe .hp', ui); if (v.src === 'spark') { BD.burst(x, y, 20, 0, 300); } pop(x + BD.m.cw * .05, y - BD.m.ch * .30, `−${v.n}`); RS.hum(Math.max(0, v.left)); const L0 = C.x.L, L1 = v.left > 0 ? lvOf({ hp: v.left, hp0: D.f.hp0 }) : .6; shake(C.x, 7); await BD.tween(Math.min(460, 160 + v.n * 9), t => { el.textContent = Math.max(0, Math.round(v.a + (Math.max(0, v.left) - v.a) * t)); C.x.L = L0 + (L1 - L0) * t; }); break; }
+      case 'hit': { const [x, y] = mid(); const el = $('.foe .hp', ui); if (v.src === 'spark') { BD.burst(x, y, 20, 0, 300); } pop(x + BD.m.cw * .05, y - BD.m.ch * .30, `−${v.n}`); const L0 = C.x.L, L1 = v.left > 0 ? lvOf({ hp: v.left, hp0: D.f.hp0 }) : .6; shake(C.x, 7); await BD.tween(Math.min(460, 160 + v.n * 9), t => { el.textContent = Math.max(0, Math.round(v.a + (Math.max(0, v.left) - v.a) * t)); C.x.L = L0 + (L1 - L0) * t; }); break; }
       case 'clink': RS.clink(); pop(...mid(), 'はね返された'); shake(C.x, 6); await wait(400); break;
-      case 'tune': { const [x, y] = mid(); G.st.tune++; RS.hum(0); RS.tune(); big('調律'); BD.to('x', { F: 1 }, 200); for (let k = 0; k < 4; k++) { const p = seatAt(k); BD.beam(p[0], p[1], x, y, 4, .5); } await wait(200); for (let k = 0; k < 3; k++) BD.ring(x, y, BD.m.ch * (1.2 + k * .7), 4, 1.1 + k * .2, 5); BD.burst(x, y, 90, [0, 1, 2, 3, 4], 620, { life: 1.1 }); for (const k of [0, 1, 2, 3]) { C[k].F = .5; BD.to(k, { F: 0 }, 900); } await BD.to('x', { s: 0 }, 420, 'in'); await wait(560); D.q.shift(); break; }
-      case 'calm': { const [x, y] = mid(); RS.hum(null); RS.calm(); BD.burst(x, y, 44, [4, D.f.e], 360); BD.ring(x, y, BD.m.ch); pop(x, y, v.over ? `鎮めた（${v.over} 余り）` : '鎮めた', 'font-size:24px'); await BD.to('x', { s: 0, r: .5 }, 380, 'in'); C.x.r = 0; await wait(260); D.q.shift(); break; }
+      case 'tune': { const [x, y] = mid(); G.st.tune++; RS.tune(); big('調律'); BD.to('x', { F: 1 }, 200); for (let k = 0; k < 4; k++) { const p = seatAt(k); BD.beam(p[0], p[1], x, y, 4, .5); } await wait(200); for (let k = 0; k < 3; k++) BD.ring(x, y, BD.m.ch * (1.2 + k * .7), 4, 1.1 + k * .2, 5); BD.burst(x, y, 90, [0, 1, 2, 3, 4], 620, { life: 1.1 }); for (const k of [0, 1, 2, 3]) { C[k].F = .5; BD.to(k, { F: 0 }, 900); } await BD.to('x', { s: 0 }, 420, 'in'); await wait(560); D.q.shift(); break; }
+      case 'calm': { const [x, y] = mid(); RS.calm(); BD.burst(x, y, 44, [4, D.f.e], 360); BD.ring(x, y, BD.m.ch); pop(x, y, v.over ? `鎮めた（${v.over} 余り）` : '鎮めた', 'font-size:24px'); await BD.to('x', { s: 0, r: .5 }, 380, 'in'); C.x.r = 0; await wait(260); D.q.shift(); break; }
       case 'next': { setFoe(v.f); C.x.F = 0; C.x.L = 0; $('.qs', ui).firstElementChild?.remove(); $('.atk', ui).classList.add('off'); await BD.to('x', { s: 1, L: lvOf(v.f) }, 460, 'back'); trTip(); break; }
       case 'again': setTip('tune', 'ぴったり0にすると〈調律〉。攻められる前に、もう一手番まるごと動ける'); await again(); D.again = true; break;
       case 'ring': { const c = $(`.corner[data-c="${v.c}"]`, ui), s = S.sk[v.c], [x, y] = BD.corner(v.c), m = mid(); c.classList.add('ring'); RS.corner(v.c); say(`${KAMI[s.u].t}${SHIMO[s.l].t}`); setTip('ring', '律が鳴った。律はそれぞれ、一手番に一度。調律すると、また鳴らせる'); await wait(170); if (s.l === 'spark' || s.l === 'dusk') BD.beam(x, y, m[0], m[1], 0); await wait(210); setTimeout(() => { c.classList.remove('ring'); c.classList.add('done'); }, CALM ? 0 : 260); break; }
@@ -280,7 +280,7 @@ async function run(F, from) {
       case 'guard': { const [x, y] = seatAt(v.e); RS.guard(); C[v.e].F = .5; BD.to(v.e, { F: 0 }, 300); if (!v.kept) pop(x, y + BD.m.ch * .2, `${v.d} 受けた`, 'font-size:22px'); shake(C[v.e], 5); await wait(240); break; }
       case 'hurt': RS.hurt(); setHp(v.hp); pop(...vesselAt(), `−${v.n}`); if (!CALM) $('.bt', ui).animate([{ transform: 'none' }, { transform: 'translate(-9px,4px)' }, { transform: 'translate(8px,-4px)' }, { transform: 'translate(-5px,2px)' }, { transform: 'none' }], { duration: 340 }); await wait(420); break;
       case 'rise': pop(mid()[0], mid()[1] + BD.m.ch * .3, `攻め ＋${v.n}`, 'font-size:22px'); await wait(260); break;
-      case 'echo': { const [x, y] = mid(); RS.clink(); pop(x, y + BD.m.ch * .2, `こだま　${v.hp} 戻る`, 'font-size:24px'); BD.ring(x, y, BD.m.ch * .9); await BD.tween(260, t => { $('.foe .hp', ui).textContent = Math.round(v.hp * t); }); BD.to('x', { L: lvOf({ hp: v.hp, hp0: D.f.hp0 }) }, 260); RS.hum(v.hp); await wait(240); break; }
+      case 'echo': { const [x, y] = mid(); RS.clink(); pop(x, y + BD.m.ch * .2, `こだま　${v.hp} 戻る`, 'font-size:24px'); BD.ring(x, y, BD.m.ch * .9); await BD.tween(260, t => { $('.foe .hp', ui).textContent = Math.round(v.hp * t); }); BD.to('x', { L: lvOf({ hp: v.hp, hp0: D.f.hp0 }) }, 260); await wait(240); break; }
       case 'ebb': { RS.ebb(); for (const e of v.es) { const [x, y] = seatAt(e), [mx, my] = mid(); BD.beam(x, y, mx, my, e, .5); } say('潮が引く'); await wait(320); break; }
       case 'spin': { RS.rush(0, 1); say('四隅の律が、ひとつ隣へ回る'); const m = BD.m, W = (m.cw + m.gap) * 2, H = (m.ch + m.gap) * 2, mv = [[W, 0], [0, H], [0, -H], [-W, 0]]; if (!CALM) await Promise.all([0, 1, 2, 3].map(c => $(`.corner[data-c="${c}"]`, ui).animate([{ transform: 'none' }, { transform: `translate(${mv[c][0]}px,${mv[c][1]}px)` }], { duration: 520, easing: 'cubic-bezier(.6,0,.3,1)' }).finished.catch(() => { }))); corners(); break; }
       case 'cycle': { const [x, y] = mid(); C.x.E = v.e; BD.paintFlat(); $('.foe .lb', ui).textContent = `${EL[v.e]}の乱れ`; BD.ring(x, y, BD.m.ch * .8, v.e); pop(x, y + BD.m.ch * .3, `${EL[v.e]}に移ろう`, 'font-size:22px'); RS.turn(); await wait(360); break; }
@@ -337,7 +337,7 @@ async function endTurn() {
   F = []; RT.beginTurn(S, F); RS.turn(); $$('.corner', ui).forEach(c => c.classList.remove('done')); D.hand = D.hand.slice(); await run(F); busy = false; if (S.over) return finish(); trTip(); paint();
 }
 function finish() {
-  RS.hum(null); RS.loop(null); const win = S.over === 1, lord = B.b === 2, fin = B.b === 'fin'; say(''); G.st.turn += S.turn; G.st.calm += S.calm; G.st.ring += S.st.ring; if (win) RS.win(); else { RS.lose(); G.broke++; }
+  RS.loop(null); const win = S.over === 1, lord = B.b === 2, fin = B.b === 'fin'; say(''); G.st.turn += S.turn; G.st.calm += S.calm; G.st.ring += S.st.ring; if (win) RS.win(); else { RS.lose(); G.broke++; }
   const before = Math.max(0, S.hp), m0 = G.max, heal = win ? lord ? m0 + TRIP.P.grow : Math.min(m0, before + TRIP.P.heal) : 0, back = Math.max(G.hp, Math.ceil(m0 * .7));
   setTimeout(() => { if (mode !== 'battle') return; const d = modal(`<div style="text-align:center"><h2>${win ? B.done : '器が、砕けた'}</h2><p style="margin:0 auto;max-width:28em">${win ? `${S.turn}手番。${S.calm}体の混沌のうち、${S.tune}体を調律しました。${fin ? '' : lord ? `器が満ち、ひとまわり大きくなりました（${heal}）。` : heal > before ? `器が${heal - before}癒えます。` : ''}` : `欠けらを集めて、この戦いの始めからやり直せます。器は${back}に直ります。`}</p><div class="row"><button type="button" class="btn pri" id="nx">${win ? '先へ進む' : 'もう一度挑む'}</button>${win ? '' : `${B.key === 'b1' ? '' : '<button type="button" class="btn" id="re">律を組み直す</button>'}<button type="button" class="btn" id="ttl">タイトルへ</button>`}</div></div>`);
     $('#nx').onclick = () => { d.remove(); if (win) { if (lord) G.max += TRIP.P.grow; G.hp = fin ? G.max : heal; next(); } else { G.hp = back; show1(); } };
@@ -387,7 +387,7 @@ addEventListener('keydown', e => { if (mode !== 'battle' || busy || $('.ovl', st
 
 /* ── 世界図 ── */
 function map(s) {
-  RS.hum(null); RS.page(); const all = G.done.length === 4, one = G.first && !G.done.length; let sel = all ? 4 : null;
+  RS.page(); const all = G.done.length === 4, one = G.first && !G.done.length; let sel = all ? 4 : null;
   const ld = (e, st) => { const L = LANDS[e], ok = G.done.includes(e); return `<button type="button" class="cell land ${ok ? 'lit' : all ? 'dim' : 'open'}" data-l="${e}" ${ok || all ? 'disabled' : ''} style="${st.slice(7, -1)};background-image:url(art/${L.k}${ok ? '-q' : ''}-c.jpg)">${L.n}</button>`; };
   screen('map', `<div class="sheet"><div><h2>${all ? '四つの音が、そろった' : G.done.length ? `${LANDS[G.done[G.done.length - 1]].n}の音が、もどった` : '世界は、四つの音を待っている'}</h2><p class="mp"></p><div class="world">${plainBoard((c, st) => `<div class="cell corner ${G.sk[c] ? 'has' : ''}" ${st}>${G.sk[c] ? ritsu(G.sk[c]) : CORNER[c]}</div>`, ld, st => `<button type="button" class="cell land ${all ? 'open' : 'dim'}" data-l="4" ${all ? '' : 'disabled'} style="${st.slice(7, -1)};background-image:url(art/utsuro-c.jpg)">空の座</button>`)}</div>
    <div class="row"><button type="button" class="btn pri" id="ok" disabled>行く</button><button type="button" class="btn" id="dk">山札（${G.deck.length}）</button><button type="button" class="btn" id="ttl">タイトルへ</button></div></div></div>`, 'veil');
@@ -399,7 +399,7 @@ function map(s) {
 
 /* ── おわり ── */
 function credit() {
-  RS.hum(null); RS.win(); const s = G.st, l = G.last || 'spark'; if (!G.counted) { G.counted = 1; REC.clears++; if (!REC.ends.includes(l)) REC.ends.push(l); REC.depth = Math.max(REC.depth, Math.min(5, G.depth + 1)); saveRec(); store(SAVE, G); }
+  RS.win(); const s = G.st, l = G.last || 'spark'; if (!G.counted) { G.counted = 1; REC.clears++; if (!REC.ends.includes(l)) REC.ends.push(l); REC.depth = Math.max(REC.depth, Math.min(5, G.depth + 1)); saveRec(); store(SAVE, G); }
   screen('credit', `<div class="sheet"><div><h2>律合わせ</h2><p>結末「${STORY.ends[l].n}」　${REC.ends.length}／6</p><div class="ends">${Object.keys(SHIMO).map(k => REC.ends.includes(k) ? `<div class="end${k === l ? ' now' : ''}">${ritsu({ u: 'tune', l: k })}<small>${STORY.ends[k].n}</small></div>` : `<div class="end non"><span>調律すれば、</span><small>まだ見ぬ結末</small></div>`).join('')}</div>
    <div class="stats"><span><b>${s.tune}／${s.calm}</b>調律した混沌</span><span><b>${s.big}</b>いちばん大きな払い</span><span><b>${s.turn}</b>手番</span><span><b>${G.broke}</b>砕けた器</span></div><p>${G.depth < 5 ? `次の旅は、深さ${G.depth + 1}まで選べます。混沌が、すこし強くなります。` : 'いちばん深い旅を、鎮めました。'}はじめに訪れる国も選べます。</p><div class="row"><button type="button" class="btn pri" id="ttl">タイトルへ</button></div></div></div>`, 'veil');
   $('#ttl').onclick = () => { try { localStorage.removeItem(SAVE); } catch (e) { } title(); };
